@@ -17,58 +17,76 @@ void CollisionSystem::handleTileCollisions() {
   auto &reg = currentLevel->registry;
   auto view = reg.view<CollisionComponent, PositionComponent, VelocityComponent>();
   for (auto entity : view) {
-    std::cout<<(int)entity<<std::endl;
     CollisionComponent const &cc = view.get<CollisionComponent>(entity);
     VelocityComponent &vc = view.get<VelocityComponent>(entity);
     PositionComponent &pc = view.get<PositionComponent>(entity);
-    handleHorizontalBlockCollision(vc, pc, cc);
+    handleLeftCollision(vc, pc, cc);
+    handleRightCollision(vc, pc, cc);
 
-    handleDownTileCollision(vc, pc, cc);
-    handleUpTileCollision(vc, pc, cc);
+    handleDownCollision(vc, pc, cc);
+    handleUpCollision(vc, pc, cc);
   }
 }
 
-void CollisionSystem::handleDownTileCollision(VelocityComponent &vc,
-                                              PositionComponent &pc,
-                                              CollisionComponent const &cc) const {
-
-  if (containsValue(cc.down.collisionTypes,COLLISION::SOLID, COLLISION::LADDERSTART)) {
-    stopY(vc, pc, cc.down.positionDifference.y);
-
+void CollisionSystem::handleDownCollision(VelocityComponent &vc, PositionComponent &pc,
+                                          CollisionComponent const &cc) const {
+  std::cout << cc.down.size() << std::endl;
+  for (const Collision &collision : cc.down) {
+    if (collision.collisionType == COLLISION::SOLID ||
+        collision.collisionType == COLLISION::LADDERSTART) {
+      stopY(vc, pc, collision.positionDifference.y);
       if (vc.isMoving) {
-        vc.velocity.y += cc.down.velocity.y;
+        vc.velocity.y += collision.velocity.y;
       } else {
-        vc.velocity += cc.down.velocity;
+        vc.velocity += collision.velocity;
       }
-    
-  }
-}
-
-void CollisionSystem::handleUpTileCollision(VelocityComponent &vc,
-                                            PositionComponent &pc,
-                                            CollisionComponent const &cc) const {
-
-  if (containsValue(cc.up.collisionTypes, COLLISION::SOLID)) {
-    if (vc.velocity.y < 0) {
-      stopY(vc, pc, cc.up.positionDifference.y);
+      break;
     }
   }
 }
 
-void CollisionSystem::handleHorizontalBlockCollision(VelocityComponent &vc,
-                                                     PositionComponent &pc,
-                                                     CollisionComponent const &cc) const {
-  if (containsValue(cc.left.collisionTypes,COLLISION::SOLID, COLLISION::LADDERSTART)) {
-    stopX(vc, pc, cc.left.positionDifference.x);
-    vc.velocity.x += cc.left.velocity.x;
-  } else if (containsValue(cc.right.collisionTypes,COLLISION::SOLID, COLLISION::LADDERSTART)) {
-    stopX(vc, pc, cc.right.positionDifference.x);
-    vc.velocity.x += cc.right.velocity.x;
+void CollisionSystem::handleUpCollision(VelocityComponent &vc, PositionComponent &pc,
+                                        CollisionComponent const &cc) const {
+  for (const Collision &collision : cc.up) {
+    if (collision.collisionType == COLLISION::SOLID) {
+      if (vc.velocity.y < 0) {
+        stopY(vc, pc, collision.positionDifference.y);
+      }
+    }
   }
+}
 
-  if (cc.collisionType == COLLISION::PUSHABLE) {
-    // stopX(vc, pc, cc.left.positionDifference.x);
+void CollisionSystem::handleLeftCollision(VelocityComponent &vc, PositionComponent &pc,
+                                          CollisionComponent const &cc) const {
+  for (const Collision &collision : cc.left) {
 
+    if (collision.collisionType == COLLISION::SOLID ||
+        collision.collisionType == COLLISION::LADDERSTART) {
+      stopX(vc, pc, collision.positionDifference.x);
+      vc.velocity.x += collision.velocity.x;
+
+      if (cc.collisionType == COLLISION::PUSHABLE) {
+        // stopX(vc, pc, cc.left.positionDifference.x);
+      }
+      break;
+    }
+  }
+}
+
+void CollisionSystem::handleRightCollision(VelocityComponent &vc, PositionComponent &pc,
+                                           CollisionComponent const &cc) const {
+  for (const Collision &collision : cc.right) {
+    if (collision.collisionType == COLLISION::SOLID ||
+        collision.collisionType == COLLISION::LADDERSTART) {
+      stopX(vc, pc, collision.positionDifference.x);
+      vc.velocity.x += collision.velocity.x;
+
+      if (cc.collisionType == COLLISION::PUSHABLE) {
+        // stopX(vc, pc, cc.left.positionDifference.x);
+      }
+      break;
+
+    }
   }
 }
 
@@ -83,7 +101,7 @@ void CollisionSystem::handleProjectileCollisions() {
     PositionComponent &posc = reg.get<PositionComponent>(projectile);
     VelocityComponent &vc = reg.get<VelocityComponent>(projectile);
 
-    bool collided = cc.down.collision || cc.up.collision || cc.left.collision || cc.right.collision;
+    bool collided = !cc.down.empty() || !cc.up.empty() || !cc.left.empty() || !cc.right.empty();
 
     if (collided) {
       hc.damageTaken = pc.damage;

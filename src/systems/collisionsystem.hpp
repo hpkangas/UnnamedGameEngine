@@ -14,9 +14,10 @@ public:
 
   void handleTileCollisions();
 
-  void handleDownTileCollision(VelocityComponent &vc, PositionComponent &pc, CollisionComponent const &cc) const;
-  void handleUpTileCollision(VelocityComponent &vc, PositionComponent &pc, CollisionComponent const &cc) const;
-  void handleHorizontalBlockCollision(VelocityComponent &vc, PositionComponent &pc, CollisionComponent const &cc) const;
+  void handleDownCollision(VelocityComponent &vc, PositionComponent &pc, CollisionComponent const &cc) const;
+  void handleUpCollision(VelocityComponent &vc, PositionComponent &pc, CollisionComponent const &cc) const;
+  void handleLeftCollision(VelocityComponent &vc, PositionComponent &pc, CollisionComponent const &cc) const;
+  void handleRightCollision(VelocityComponent &vc, PositionComponent &pc, CollisionComponent const &cc) const;
 
   void handleProjectileCollisions();
 

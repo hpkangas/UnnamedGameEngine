@@ -20,18 +20,15 @@ void GravitySystem::updateGravity(GravityComponent &gravityComponent,
                                   VelocityComponent &velocityComponent, entt::entity entity) const {
   auto &reg = currentLevel->registry;
 
-  CollisionComponent *collisionComponent = nullptr;
-  ControlComponent *controlComponent = nullptr;
-
   if (reg.any_of<CollisionComponent>(entity)) {
-    collisionComponent = &reg.get<CollisionComponent>(entity);
+    CollisionComponent collisionComponent = reg.get<CollisionComponent>(entity);
 
-    const auto &downTileTypes = collisionComponent->down.collisionTypes;
-    const auto &upTileTypes = collisionComponent->up.collisionTypes;
-
-    if (containsAllValues(downTileTypes, COLLISION::LADDER, COLLISION::SOLID)) {
+    if (collisionComponent.down.collisionWith(COLLISION::SOLID) &&
+        (collisionComponent.down.collisionWith(COLLISION::LADDER))) {
       gravityComponent.gravityState = GRAVITY_STATE::GROUNDED;
-    } else if (containsValue(downTileTypes, COLLISION::LADDERSTART, COLLISION::SOLID)) {
+
+    } else if (collisionComponent.down.collisionWith(COLLISION::SOLID) ||
+               collisionComponent.down.collisionWith(COLLISION::LADDERSTART)) {
       gravityComponent.gravityState = GRAVITY_STATE::GROUNDED;
     } else {
       gravityComponent.gravityState = GRAVITY_STATE::AIRBORNE;
@@ -39,8 +36,8 @@ void GravitySystem::updateGravity(GravityComponent &gravityComponent,
   }
 
   if (reg.any_of<ControlComponent>(entity)) {
-    controlComponent = &reg.get<ControlComponent>(entity);
-    if (controlComponent && controlComponent->controlState == CONTROL_STATE::CLIMBING) {
+    ControlComponent controlComponent = reg.get<ControlComponent>(entity);
+    if (controlComponent.controlState == CONTROL_STATE::CLIMBING) {
       gravityComponent.gravityState = GRAVITY_STATE::GROUNDED;
     }
   }

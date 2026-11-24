@@ -42,16 +42,18 @@ void AISystem::update(SceneInfo &currentLevel) const {
 
       velx = aiComponent.movingRight ? 4.0f : -4.0f;
 
-      if (aiComponent.movingRight && (containsValue(collisionComponent.right.collisionTypes,COLLISION::SOLID) ||
-                                      !collisionComponent.downRight.collision)) {
+      if (aiComponent.movingRight &&
+          collisionComponent.right.collisionWith(COLLISION::SOLID) ||
+           collisionComponent.downRight.empty()) {
         aiComponent.movingRight = false;
         facingRight = false;
         velx = -4.0f;
         break;
       }
 
-      if (!aiComponent.movingRight && (containsValue(collisionComponent.left.collisionTypes,COLLISION::SOLID) ||
-                                       !collisionComponent.downLeft.collision)) {
+      if (!aiComponent.movingRight &&
+          collisionComponent.left.collisionWith(COLLISION::SOLID) ||
+           collisionComponent.downLeft.empty()) {
         aiComponent.movingRight = true;
         facingRight = true;
 

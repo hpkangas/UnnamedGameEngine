@@ -18,35 +18,49 @@ enum class COLLISION {
   PROJECTILE = 8
 };
 
-typedef std::vector<COLLISION> collisionTypes;
+
 struct Collision {
-  bool collision = false;
-  std::vector<COLLISION> collisionTypes;
+  entt::entity entity = entt::null;
+  COLLISION collisionType = COLLISION::EMPTY;
   Utils::Position positionDifference = {0, 0};
   Utils::Velocity velocity = {0, 0};
-
+  bool collision = false;
+  
   void reset() {
     collision = false;
-    collisionTypes.clear();
+    collisionType = COLLISION::EMPTY;
     positionDifference = {0, 0};
     velocity = {0, 0};
   }
 };
 
-NLOHMANN_JSON_SERIALIZE_ENUM(COLLISION, {
-                                            {COLLISION::EMPTY, "EMPTY"},
-                                            {COLLISION::SOLID, "SOLID"},
-                                            {COLLISION::SEMISOLID, "SEMISOLID"},
-                                            {COLLISION::LADDER, "LADDER"},
-                                            {COLLISION::LADDERSTART, "LADDERSTART"},
-                                            {COLLISION::PUSHABLE, "PUSHABLE"},
-                                            {COLLISION::PC, "PC"},
-                                            {COLLISION::ENEMY, "ENEMY"},
-                                            {COLLISION::PROJECTILE, "PROJECTILE"}
-                                        })
+struct Collisions : std::vector<Collision> {
+const bool collisionWith(COLLISION collisionType) const{
+    for (Collision collision : *this) {
+      if (collision.collisionType == collisionType) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+
+};
+
+
+NLOHMANN_JSON_SERIALIZE_ENUM(COLLISION, {{COLLISION::EMPTY, "EMPTY"},
+                                         {COLLISION::SOLID, "SOLID"},
+                                         {COLLISION::SEMISOLID, "SEMISOLID"},
+                                         {COLLISION::LADDER, "LADDER"},
+                                         {COLLISION::LADDERSTART, "LADDERSTART"},
+                                         {COLLISION::PUSHABLE, "PUSHABLE"},
+                                         {COLLISION::PC, "PC"},
+                                         {COLLISION::ENEMY, "ENEMY"},
+                                         {COLLISION::PROJECTILE, "PROJECTILE"}})
 
 struct CollisionComponent {
-  explicit CollisionComponent(SDL_Rect collision, COLLISION collisionType) : collisionRect(collision),collisionType(collisionType) {}
+  explicit CollisionComponent(SDL_Rect collision, COLLISION collisionType)
+      : collisionRect(collision), collisionType(collisionType) {}
   SDL_Rect collisionRect{0, 0, 0, 0};
   COLLISION collisionType;
   Utils::Position center = {(collisionRect.x + collisionRect.w + collisionRect.w) / 2,
@@ -54,13 +68,15 @@ struct CollisionComponent {
 
   std::vector<entt::entity> collisionIds;
 
-  Collision up;
-  Collision down;
-  Collision left;
-  Collision right;
+  Collisions up;
+  Collisions down;
+  Collisions left;
+  Collisions right;
 
-  Collision downRight;
-  Collision downLeft;
+  Collisions downRight;
+  Collisions downLeft;
+
+  
 };
 
 #endif

@@ -19,32 +19,26 @@ public:
   void checkCollisions();
 
   void checkCollisionsOnGrid(CollisionComponent &object, PositionComponent const &position,
-                          VelocityComponent const &velocity, entt::entity const entity) const;
+                             VelocityComponent const &velocity, entt::entity const entity) const;
 
-  void checkLeftCollision(CollisionComponent &objectCollision,
-                                    CollisionComponent const &tileCollision, Velocity objVel,
-                                    Velocity const &tileVel) const;
-  void checkRightCollision(CollisionComponent &objectCollision,
-                                     CollisionComponent const &tileCollision, Velocity objVel,
-                                     Velocity const &tileVel) const;
-  void checkUpCollision(CollisionComponent &objectCollision,
-                                  CollisionComponent const &tileCollision, Velocity objVel,
-                                  Velocity const &tileVel) const;
-  void checkDownCollision(CollisionComponent &objectCollision,
-                                    CollisionComponent const &tileCollision, Velocity objVel,
-                                    Velocity const &tileVel) const;
+  void checkLeftCollision(CollisionComponent &a, CollisionComponent const &b, Velocity aVel,
+                          Velocity bVel) const;
+  void checkRightCollision(CollisionComponent &a, CollisionComponent const &b, Velocity aVel,
+                           Velocity bVel) const;
+  void checkUpCollision(CollisionComponent &a, CollisionComponent const &b, Velocity aVel,
+                        Velocity bVel) const;
+  void checkDownCollision(CollisionComponent &a, CollisionComponent const &b, Velocity aVel,
+                          Velocity bVel) const;
 
-  void checkDownRightCollision(CollisionComponent &objectCollision,
-                                         CollisionComponent const &tileCollision, Velocity objVel,
-                                         Velocity const &tileVel) const;
+  void checkDownRightCollision(CollisionComponent &a, CollisionComponent const &b, Velocity aVel,
+                               Velocity bVel) const;
 
-  void checkDownLeftCollision(CollisionComponent &objectCollision,
-                                        CollisionComponent const &tileCollision, Velocity objVel,
-                                        Velocity const &tileVel) const;
+  void checkDownLeftCollision(CollisionComponent &a, CollisionComponent const &b, Velocity aVel,
+                              Velocity bVel) const;
 
   void resetCollisions(CollisionComponent &collisionComponent) const;
 
-  void updateCollisionRect(CollisionComponent &objectCollisionComponent,
+  void updateCollisionRect(CollisionComponent &aComponent,
                            PositionComponent const &objectPositionComponent) const;
 
   void checkProjectileCollision(ProjectileComponent &projectile,

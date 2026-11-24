@@ -66,7 +66,7 @@ void AnimationSystem::determineAnimationState(AnimationComponent &animationCompo
     }
 
     if (velocityComponent->isMoving &&
-        (collisionComponent->left.collision || collisionComponent->right.collision)) {
+        (collisionComponent->left.collisionWith(COLLISION::SOLID) || collisionComponent->right.collisionWith(COLLISION::SOLID))) {
       animationComponent.animationState = ANIMATION_STATE::PUSHING;
     }
 
