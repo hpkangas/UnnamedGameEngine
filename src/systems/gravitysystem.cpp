@@ -1,6 +1,8 @@
 #include "gravitysystem.hpp"
 #include "../components/controlcomponent.hpp"
 
+using namespace Utils;
+
 constexpr float GRAVITY_UNIT = 0.75f;
 constexpr float MAX_GRAVITY = 11.0;
 
@@ -24,13 +26,12 @@ void GravitySystem::updateGravity(GravityComponent &gravityComponent,
   if (reg.any_of<CollisionComponent>(entity)) {
     collisionComponent = &reg.get<CollisionComponent>(entity);
 
-    const auto &downTileTypes = collisionComponent->down.tileTypes;
-    const auto &upTileTypes = collisionComponent->up.tileTypes;
+    const auto &downTileTypes = collisionComponent->down.collisionTypes;
+    const auto &upTileTypes = collisionComponent->up.collisionTypes;
 
-    if (downTileTypes.hasTileType(TILE::LADDER) && downTileTypes.hasTileType(TILE::SOLID)) {
+    if (containsAllValues(downTileTypes, COLLISION::LADDER, COLLISION::SOLID)) {
       gravityComponent.gravityState = GRAVITY_STATE::GROUNDED;
-    } else if (downTileTypes.hasTileType(TILE::SOLID) ||
-               downTileTypes.hasTileType(TILE::LADDERSTART)) {
+    } else if (containsValue(downTileTypes, COLLISION::LADDERSTART, COLLISION::SOLID)) {
       gravityComponent.gravityState = GRAVITY_STATE::GROUNDED;
     } else {
       gravityComponent.gravityState = GRAVITY_STATE::AIRBORNE;

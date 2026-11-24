@@ -14,33 +14,33 @@ public:
 
   void updateCollisionComponents();
 
-  void checkEntityCollisions();
+  void checkGenericCollisions();
 
-  void checkTileCollisions();
+  void checkCollisions();
 
-  void checkTileCollision(CollisionComponent &object, PositionComponent const &position,
+  void checkCollisionsOnGrid(CollisionComponent &object, PositionComponent const &position,
                           VelocityComponent const &velocity, entt::entity const entity) const;
 
-  void checkEntityLeftTileCollision(CollisionComponent &objectCollision,
+  void checkLeftCollision(CollisionComponent &objectCollision,
                                     CollisionComponent const &tileCollision, Velocity objVel,
-                                    Velocity const &tileVel, TILE const &collisionTile) const;
-  void checkEntityRightTileCollision(CollisionComponent &objectCollision,
+                                    Velocity const &tileVel) const;
+  void checkRightCollision(CollisionComponent &objectCollision,
                                      CollisionComponent const &tileCollision, Velocity objVel,
-                                     Velocity const &tileVel, TILE const &collisionTile) const;
-  void checkEntityUpTileCollision(CollisionComponent &objectCollision,
+                                     Velocity const &tileVel) const;
+  void checkUpCollision(CollisionComponent &objectCollision,
                                   CollisionComponent const &tileCollision, Velocity objVel,
-                                  Velocity const &tileVel, TILE const &collisionTile) const;
-  void checkEntityDownTileCollision(CollisionComponent &objectCollision,
+                                  Velocity const &tileVel) const;
+  void checkDownCollision(CollisionComponent &objectCollision,
                                     CollisionComponent const &tileCollision, Velocity objVel,
-                                    Velocity const &tileVel, TILE const &collisionTile) const;
+                                    Velocity const &tileVel) const;
 
-  void checkEntityDownRightTileCollision(CollisionComponent &objectCollision,
+  void checkDownRightCollision(CollisionComponent &objectCollision,
                                          CollisionComponent const &tileCollision, Velocity objVel,
-                                         Velocity const &tileVel, TILE const &collisionTile) const;
+                                         Velocity const &tileVel) const;
 
-  void checkEntityDownLeftTileCollision(CollisionComponent &objectCollision,
+  void checkDownLeftCollision(CollisionComponent &objectCollision,
                                         CollisionComponent const &tileCollision, Velocity objVel,
-                                        Velocity const &tileVel, TILE const &collisionTile) const;
+                                        Velocity const &tileVel) const;
 
   void resetCollisions(CollisionComponent &collisionComponent) const;
 

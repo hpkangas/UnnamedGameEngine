@@ -42,7 +42,7 @@ void AISystem::update(SceneInfo &currentLevel) const {
 
       velx = aiComponent.movingRight ? 4.0f : -4.0f;
 
-      if (aiComponent.movingRight && (collisionComponent.right.tileTypes.hasTileType(TILE::SOLID) ||
+      if (aiComponent.movingRight && (containsValue(collisionComponent.right.collisionTypes,COLLISION::SOLID) ||
                                       !collisionComponent.downRight.collision)) {
         aiComponent.movingRight = false;
         facingRight = false;
@@ -50,7 +50,7 @@ void AISystem::update(SceneInfo &currentLevel) const {
         break;
       }
 
-      if (!aiComponent.movingRight && (collisionComponent.left.tileTypes.hasTileType(TILE::SOLID) ||
+      if (!aiComponent.movingRight && (containsValue(collisionComponent.left.collisionTypes,COLLISION::SOLID) ||
                                        !collisionComponent.downLeft.collision)) {
         aiComponent.movingRight = true;
         facingRight = true;

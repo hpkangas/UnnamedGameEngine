@@ -10,25 +10,25 @@
 void CollisionDetectionSystem::update() {
 
   CollisionDetectionSystem::updateCollisionComponents();
-  CollisionDetectionSystem::checkTileCollisions();
-  CollisionDetectionSystem::checkEntityCollisions();
+  CollisionDetectionSystem::checkCollisions();
+  CollisionDetectionSystem::checkGenericCollisions();
 }
 
-void CollisionDetectionSystem::checkTileCollisions() {
+void CollisionDetectionSystem::checkCollisions() {
   auto &reg = currentLevel->registry;
   auto view = reg.view<CollisionComponent, PositionComponent, VelocityComponent>();
   for (auto entity : view) {
     CollisionComponent &cc = view.get<CollisionComponent>(entity);
     PositionComponent const &pc = view.get<PositionComponent>(entity);
     VelocityComponent const &vc = view.get<VelocityComponent>(entity);
-    checkTileCollision(cc, pc, vc, entity);
+    checkCollisionsOnGrid(cc, pc, vc, entity);
   }
 }
 
-void CollisionDetectionSystem::checkTileCollision(CollisionComponent &cc,
-                                                  PositionComponent const &position,
-                                                  VelocityComponent const &velocity,
-                                                  entt::entity const entity) const {
+void CollisionDetectionSystem::checkCollisionsOnGrid(CollisionComponent &cc,
+                                                     PositionComponent const &position,
+                                                     VelocityComponent const &velocity,
+                                                     entt::entity const entity) const {
   auto &reg = currentLevel->registry;
   const Velocity &vel = velocity.velocity;
 
@@ -41,47 +41,43 @@ void CollisionDetectionSystem::checkTileCollision(CollisionComponent &cc,
 
   for (int ty = minTy; ty <= maxTy; ++ty) {
     for (int tx = minTx; tx <= maxTx; ++tx) {
-      std::vector<entt::entity> tileEntities = grid.at(tx, ty);
-      if (tileEntities.empty() || tileEntities.at(0) == entt::null) {
+      std::vector<entt::entity> entities = grid.at(tx, ty);
+      if (entities.empty() || entities.at(0) == entt::null) {
         continue;
       }
 
-      for (entt::entity tileAtCoordinate : tileEntities) {
-        if (tileAtCoordinate == entt::null || tileAtCoordinate == entity) {
+      for (entt::entity entityAtCoordinate : entities) {
+        if (entityAtCoordinate == entt::null || entityAtCoordinate == entity) {
           continue;
         }
-        
-        CollisionComponent const *tileColl = reg.try_get<CollisionComponent>(tileAtCoordinate);
-        TileComponent const *tileTile = reg.try_get<TileComponent>(tileAtCoordinate);
-        Velocity tileVel = {0, 0};
-        if (reg.try_get<VelocityComponent>(tileAtCoordinate)) {
-          tileVel = reg.try_get<VelocityComponent>(tileAtCoordinate)->velocity;
-        }
-        if (!tileColl || !tileTile) {
-          continue;
-        }
-        TILE const &collisionTile = tileTile->tile;
 
-        checkEntityLeftTileCollision(cc, *tileColl, vel, tileVel, collisionTile);
-        checkEntityDownLeftTileCollision(cc, *tileColl, vel, tileVel, collisionTile);
-        checkEntityRightTileCollision(cc, *tileColl, vel, tileVel, collisionTile);
-        checkEntityDownRightTileCollision(cc, *tileColl, vel, tileVel, collisionTile);
-        checkEntityDownTileCollision(cc, *tileColl, vel, tileVel, collisionTile);
-        checkEntityUpTileCollision(cc, *tileColl, vel, tileVel, collisionTile);
+        CollisionComponent const *tileC = reg.try_get<CollisionComponent>(entityAtCoordinate);
+        Velocity tileVel = {0, 0};
+        if (reg.try_get<VelocityComponent>(entityAtCoordinate)) {
+          tileVel = reg.try_get<VelocityComponent>(entityAtCoordinate)->velocity;
+        }
+        if (!tileC) {
+          continue;
+        }
+
+        checkLeftCollision(cc, *tileC, vel, tileVel);
+        checkDownLeftCollision(cc, *tileC, vel, tileVel);
+        checkRightCollision(cc, *tileC, vel, tileVel);
+        checkDownRightCollision(cc, *tileC, vel, tileVel);
+        checkDownCollision(cc, *tileC, vel, tileVel);
+        checkUpCollision(cc, *tileC, vel, tileVel);
       }
     }
   }
 }
 
-void CollisionDetectionSystem::checkEntityLeftTileCollision(CollisionComponent &objectCollision,
-                                                            CollisionComponent const &tileCollision,
-                                                            Velocity objVel,
-                                                            Velocity const &tileVel,
-                                                            TILE const &collisionTile) const {
+void CollisionDetectionSystem::checkLeftCollision(CollisionComponent &objectCollision,
+                                                  CollisionComponent const &tileCollision,
+                                                  Velocity objVel, Velocity const &tileVel) const {
 
   if (Physics::collisionLeft(objectCollision.collisionRect, objVel, tileCollision.collisionRect,
                              tileVel)) {
-    if (collisionTile == TILE::SOLID) {
+    if (tileCollision.collisionType == COLLISION::SOLID) {
       objectCollision.left.positionDifference = {
           objectCollision.collisionRect.x -
               (tileCollision.collisionRect.x + tileCollision.collisionRect.w),
@@ -90,16 +86,16 @@ void CollisionDetectionSystem::checkEntityLeftTileCollision(CollisionComponent &
 
     objectCollision.left.velocity = tileVel;
     objectCollision.left.collision = true;
-    objectCollision.left.tileTypes.emplace_back(collisionTile);
+    objectCollision.left.collisionTypes.emplace_back(tileCollision.collisionType);
   }
 }
 
-void CollisionDetectionSystem::checkEntityRightTileCollision(
-    CollisionComponent &objectCollision, CollisionComponent const &tileCollision, Velocity objVel,
-    Velocity const &tileVel, TILE const &collisionTile) const {
+void CollisionDetectionSystem::checkRightCollision(CollisionComponent &objectCollision,
+                                                   CollisionComponent const &tileCollision,
+                                                   Velocity objVel, Velocity const &tileVel) const {
   if (Physics::collisionRight(objectCollision.collisionRect, objVel, tileCollision.collisionRect,
                               tileVel)) {
-    if (collisionTile == TILE::SOLID) {
+    if (tileCollision.collisionType == COLLISION::SOLID) {
       objectCollision.right.positionDifference = {(objectCollision.collisionRect.x +
                                                    objectCollision.collisionRect.w) -
                                                   tileCollision.collisionRect.x},
@@ -108,70 +104,72 @@ void CollisionDetectionSystem::checkEntityRightTileCollision(
 
     objectCollision.right.velocity = tileVel;
     objectCollision.right.collision = true;
-    objectCollision.right.tileTypes.emplace_back(collisionTile);
+    objectCollision.right.collisionTypes.emplace_back(tileCollision.collisionType);
   }
 }
 
-void CollisionDetectionSystem::checkEntityUpTileCollision(CollisionComponent &objectCollision,
-                                                          CollisionComponent const &tileCollision,
-                                                          Velocity objVel, Velocity const &tileVel,
-                                                          TILE const &collisionTile) const {
+void CollisionDetectionSystem::checkUpCollision(CollisionComponent &objectCollision,
+                                                CollisionComponent const &tileCollision,
+                                                Velocity objVel, Velocity const &tileVel) const {
   if (Physics::collisionUp(objectCollision.collisionRect, objVel, tileCollision.collisionRect,
                            tileVel)) {
-    if (collisionTile == TILE::SOLID) {
+    if (tileCollision.collisionType == COLLISION::SOLID) {
       objectCollision.up.positionDifference = {
-          0,(objectCollision.collisionRect.y) -
-              (tileCollision.collisionRect.y + tileCollision.collisionRect.h)};
+          0, (objectCollision.collisionRect.y) -
+                 (tileCollision.collisionRect.y + tileCollision.collisionRect.h)};
     }
 
     objectCollision.up.collision = true;
-    objectCollision.up.tileTypes.emplace_back(collisionTile);
+    objectCollision.up.collisionTypes.emplace_back(tileCollision.collisionType);
   }
 }
 
-void CollisionDetectionSystem::checkEntityDownTileCollision(CollisionComponent &objectCollision,
-                                                            CollisionComponent const &tileCollision,
-                                                            Velocity objVel,
-                                                            Velocity const &tileVel,
-                                                            TILE const &collisionTile) const {
+void CollisionDetectionSystem::checkDownCollision(CollisionComponent &objectCollision,
+                                                  CollisionComponent const &tileCollision,
+                                                  Velocity objVel, Velocity const &tileVel) const {
   if (Physics::collisionDown(objectCollision.collisionRect, objVel, tileCollision.collisionRect,
                              tileVel)) {
-    if (collisionTile == TILE::SOLID || collisionTile == TILE::LADDERSTART) {
+    if (tileCollision.collisionType == COLLISION::SOLID ||
+        tileCollision.collisionType == COLLISION::LADDERSTART) {
       objectCollision.down.positionDifference = {
-          0,(objectCollision.collisionRect.y + objectCollision.collisionRect.h) -
-              tileCollision.collisionRect.y};
+          0, (objectCollision.collisionRect.y + objectCollision.collisionRect.h) -
+                 tileCollision.collisionRect.y};
     }
     objectCollision.down.velocity = tileVel;
     objectCollision.down.collision = true;
-    objectCollision.down.tileTypes.emplace_back(collisionTile);
+    objectCollision.down.collisionTypes.emplace_back(tileCollision.collisionType);
   }
 }
 
-void CollisionDetectionSystem::checkEntityDownRightTileCollision(
-    CollisionComponent &objectCollision, CollisionComponent const &tileCollision, Velocity objVel,
-    Velocity const &tileVel, TILE const &collisionTile) const {
+void CollisionDetectionSystem::checkDownRightCollision(CollisionComponent &objectCollision,
+                                                       CollisionComponent const &tileCollision,
+                                                       Velocity objVel,
+                                                       Velocity const &tileVel) const {
   if (Physics::collisionDownRight(objectCollision.collisionRect, tileCollision.collisionRect,
                                   objVel)) {
-    if (collisionTile == TILE::SOLID || collisionTile == TILE::LADDERSTART) {
+    if (tileCollision.collisionType == COLLISION::SOLID ||
+        tileCollision.collisionType == COLLISION::LADDERSTART) {
 
       objectCollision.downRight.collision = true;
     }
   }
 }
 
-void CollisionDetectionSystem::checkEntityDownLeftTileCollision(
-    CollisionComponent &objectCollision, CollisionComponent const &tileCollision, Velocity objVel,
-    Velocity const &tileVel, TILE const &collisionTile) const {
+void CollisionDetectionSystem::checkDownLeftCollision(CollisionComponent &objectCollision,
+                                                      CollisionComponent const &tileCollision,
+                                                      Velocity objVel,
+                                                      Velocity const &tileVel) const {
   if (Physics::collisionDownLeft(objectCollision.collisionRect, tileCollision.collisionRect,
                                  objVel)) {
-    if (collisionTile == TILE::SOLID || collisionTile == TILE::LADDERSTART) {
+    if (tileCollision.collisionType == COLLISION::SOLID ||
+        tileCollision.collisionType == COLLISION::LADDERSTART) {
 
       objectCollision.downLeft.collision = true;
     }
   }
 }
 
-void CollisionDetectionSystem::checkEntityCollisions() {
+void CollisionDetectionSystem::checkGenericCollisions() {
   auto &reg = currentLevel->registry;
   auto view = reg.view<CollisionComponent, PositionComponent, VelocityComponent>();
   std::vector<entt::entity> entities(view.begin(), view.end());

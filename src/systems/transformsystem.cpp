@@ -7,8 +7,7 @@ void TransformSystem::updateAll() const {
     VelocityComponent &velocityComponent = view.get<VelocityComponent>(entity);
     PositionComponent &positionComponent = view.get<PositionComponent>(entity);
     update(velocityComponent, positionComponent);
-    if (currentLevel->registry.try_get<TileComponent>(entity) &&
-        currentLevel->registry.try_get<CollisionComponent>(entity)) {
+    if (currentLevel->registry.try_get<CollisionComponent>(entity)) {
       CollisionComponent &collisionComponent =
           currentLevel->registry.get<CollisionComponent>(entity);
       updateTileGridPosition(collisionComponent, entity);

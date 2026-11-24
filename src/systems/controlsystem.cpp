@@ -31,14 +31,14 @@ void ControlSystem::determineControlState(entt::entity selectedPlayer) {
     return;
   }
 
-  const auto &downTileTypes = collisionComponent.down.tileTypes;
-  const auto &upTileTypes = collisionComponent.up.tileTypes;
+  const auto &downTileTypes = collisionComponent.down.collisionTypes;
+  const auto &upTileTypes = collisionComponent.up.collisionTypes;
 
   if (downTileTypes.empty()) {
     if (controlComponent.controlState != CONTROL_STATE::AIRBORNE) {
       controlComponent.controlState = CONTROL_STATE::AIRBORNE;
     }
-  } else if (downTileTypes.hasTileType(TILE::SOLID)) {
+  } else if (containsValue(downTileTypes, COLLISION::SOLID)) {
     if (controlComponent.controlState == CONTROL_STATE::AIRBORNE) {
       controlComponent.controlState = CONTROL_STATE::NORMAL;
     }
@@ -288,8 +288,8 @@ void ControlSystem::handleInput(entt::entity selectedPlayer) {
 
   case CONTROL_STATE::CLIMBING:
 
-    if (!collisionComponent.down.tileTypes.hasTileType(TILE::LADDERSTART) &&
-        !collisionComponent.up.tileTypes.hasTileType(TILE::LADDERSTART)) {
+    if (!containsValue(collisionComponent.down.collisionTypes, COLLISION::LADDERSTART) &&
+        !containsValue(collisionComponent.up.collisionTypes, COLLISION::LADDERSTART)) {
       if (inputR && !inputL && !inputU && !inputD) {
         controlComponent.controlState = CONTROL_STATE::AIRBORNE;
         stopY(velocityComponent, positionComponent);
@@ -311,8 +311,7 @@ void ControlSystem::handleInput(entt::entity selectedPlayer) {
     }
 
     if (inputD) {
-      if (!collisionComponent.down.tileTypes.hasTileType(TILE::LADDER) &&
-          !collisionComponent.down.tileTypes.hasTileType(TILE::LADDERSTART)) {
+      if (!containsAllValues(collisionComponent.down.collisionTypes, COLLISION::LADDER,COLLISION::LADDERSTART)) {
         controlComponent.controlState = CONTROL_STATE::NORMAL;
       } else if (controlComponent.canClimbDown) {
         moveDown(velocityComponent);
@@ -339,10 +338,10 @@ void ControlSystem::checkClimbing(VelocityComponent &velocityComponent,
                                   ControlComponent &controlComponent,
                                   CollisionComponent const &collisionComponent) const {
 
-  const auto &downTileTypes = collisionComponent.down.tileTypes;
-  const auto &upTileTypes = collisionComponent.up.tileTypes;
+  const auto &downTileTypes = collisionComponent.down.collisionTypes;
+  const auto &upTileTypes = collisionComponent.up.collisionTypes;
 
-  if (downTileTypes.hasTileType(TILE::LADDER)) {
+  if (containsValue(downTileTypes, COLLISION::LADDER)) {
     controlComponent.canClimbDown = true;
     if (velocityComponent.velocity.x != 0 &&
         controlComponent.controlState == CONTROL_STATE::CLIMBING) {
@@ -350,7 +349,7 @@ void ControlSystem::checkClimbing(VelocityComponent &velocityComponent,
     }
   }
 
-  if (downTileTypes.hasTileType(TILE::LADDERSTART)) {
+  if (containsValue(downTileTypes, COLLISION::LADDERSTART)) {
     if (controlComponent.controlState == CONTROL_STATE::AIRBORNE &&
         velocityComponent.velocity.y == 0) {
       controlComponent.controlState = CONTROL_STATE::NORMAL;
@@ -359,21 +358,20 @@ void ControlSystem::checkClimbing(VelocityComponent &velocityComponent,
   }
 
   if (upTileTypes.empty()) {
-    if (downTileTypes.hasTileType(TILE::LADDER) ||
-        downTileTypes.hasTileType(TILE::LADDERSTART) &&
+    if (containsValue(downTileTypes, COLLISION::LADDER, COLLISION::LADDERSTART) &&
             controlComponent.controlState == CONTROL_STATE::CLIMBING) {
       controlComponent.canClimbUp = true;
     }
   }
-  if (upTileTypes.hasTileType(TILE::LADDER)) {
+  if (containsValue(upTileTypes, COLLISION::LADDER)) {
     controlComponent.canClimbUp = true;
-    if (downTileTypes.hasTileType(TILE::LADDER) &&
+    if (containsValue(downTileTypes, COLLISION::LADDER) &&
         controlComponent.controlState == CONTROL_STATE::NORMAL) {
       controlComponent.canClimbDown = false;
     }
   }
 
-  if (upTileTypes.hasTileType(TILE::LADDERSTART)) {
+  if (containsValue(upTileTypes, COLLISION::LADDERSTART)) {
     controlComponent.canClimbUp = true;
   }
 }

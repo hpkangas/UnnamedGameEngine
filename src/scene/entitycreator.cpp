@@ -226,7 +226,8 @@ entt::entity createEntityFromTemplate(const nlohmann::json &def, Position positi
     auto collision = def["collision"];
     SDL_Rect collisionRect = {collision.value("x", position.x), collision.value("y", position.y),
                               collision.value("w", 0), collision.value("h", 0)};
-    level.registry.emplace<CollisionComponent>(entity, collisionRect);
+    COLLISION collisionType = collision.value("type",COLLISION::EMPTY);
+    level.registry.emplace<CollisionComponent>(entity, collisionRect, collisionType);
   }
 
   if (def.contains("tile")) {

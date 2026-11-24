@@ -4,6 +4,9 @@
 #include "../components/projectilecomponent.hpp"
 #include "transformsystem.hpp"
 #include <cstdio>
+#include <iostream>
+
+using namespace Utils;
 
 void CollisionSystem::update() {
   handleTileCollisions();
@@ -14,6 +17,7 @@ void CollisionSystem::handleTileCollisions() {
   auto &reg = currentLevel->registry;
   auto view = reg.view<CollisionComponent, PositionComponent, VelocityComponent>();
   for (auto entity : view) {
+    std::cout<<(int)entity<<std::endl;
     CollisionComponent const &cc = view.get<CollisionComponent>(entity);
     VelocityComponent &vc = view.get<VelocityComponent>(entity);
     PositionComponent &pc = view.get<PositionComponent>(entity);
@@ -28,21 +32,15 @@ void CollisionSystem::handleDownTileCollision(VelocityComponent &vc,
                                               PositionComponent &pc,
                                               CollisionComponent const &cc) const {
 
-  if (cc.down.tileTypes.hasTileType(TILE::SOLID)) {
+  if (containsValue(cc.down.collisionTypes,COLLISION::SOLID, COLLISION::LADDERSTART)) {
     stopY(vc, pc, cc.down.positionDifference.y);
 
-    if (vc.isMoving) {
-      vc.velocity.y += cc.down.velocity.y;
-    } else {
-      vc.velocity += cc.down.velocity;
-    }
-  }
-
-  if (cc.down.tileTypes.hasTileType(TILE::LADDERSTART)) {
-    if (!vc.isMoving) {
-      //TODO Teleports out of ladderstart tile to top but requires design decisions about lerping etc
-      stopY(vc, pc, cc.down.positionDifference.y);
-    }
+      if (vc.isMoving) {
+        vc.velocity.y += cc.down.velocity.y;
+      } else {
+        vc.velocity += cc.down.velocity;
+      }
+    
   }
 }
 
@@ -50,7 +48,7 @@ void CollisionSystem::handleUpTileCollision(VelocityComponent &vc,
                                             PositionComponent &pc,
                                             CollisionComponent const &cc) const {
 
-  if (cc.up.tileTypes.hasTileType(TILE::SOLID)) {
+  if (containsValue(cc.up.collisionTypes, COLLISION::SOLID)) {
     if (vc.velocity.y < 0) {
       stopY(vc, pc, cc.up.positionDifference.y);
     }
@@ -60,14 +58,17 @@ void CollisionSystem::handleUpTileCollision(VelocityComponent &vc,
 void CollisionSystem::handleHorizontalBlockCollision(VelocityComponent &vc,
                                                      PositionComponent &pc,
                                                      CollisionComponent const &cc) const {
-  if (cc.left.tileTypes.hasTileType(TILE::SOLID) ||
-      cc.left.tileTypes.hasTileType(TILE::LADDERSTART)) {
+  if (containsValue(cc.left.collisionTypes,COLLISION::SOLID, COLLISION::LADDERSTART)) {
     stopX(vc, pc, cc.left.positionDifference.x);
     vc.velocity.x += cc.left.velocity.x;
-  } else if (cc.right.tileTypes.hasTileType(TILE::SOLID) ||
-             cc.right.tileTypes.hasTileType(TILE::LADDERSTART)) {
+  } else if (containsValue(cc.right.collisionTypes,COLLISION::SOLID, COLLISION::LADDERSTART)) {
     stopX(vc, pc, cc.right.positionDifference.x);
     vc.velocity.x += cc.right.velocity.x;
+  }
+
+  if (cc.collisionType == COLLISION::PUSHABLE) {
+    // stopX(vc, pc, cc.left.positionDifference.x);
+
   }
 }
 

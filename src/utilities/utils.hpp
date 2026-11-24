@@ -2,6 +2,26 @@
 #define UTILS_HPP
 namespace Utils {
 
+template <typename Vector, typename Type>
+bool containsValue(const Vector &values, const Type &value) {
+  for (const auto &item : values) {
+    if (item == value) {
+      return true;
+    }
+  }
+  return false;
+}
+
+template <typename Vector, typename... TileTypes>
+bool containsValue(const Vector &values, const TileTypes &...tileTypes) {
+  return (containsValue(values, tileTypes) || ...);
+}
+
+template <typename Vector, typename... TileTypes>
+bool containsAllValues(const Vector &values, const TileTypes &...tileTypes) {
+  return (containsValue(values, tileTypes) && ...);
+}
+
 struct Velocity {
   float x;
   float y;
@@ -27,6 +47,8 @@ struct Position {
   Position operator+(const Position &other) const { return Position(x + other.x, y + other.y); }
   Position operator-(const Position &other) const { return Position(x - other.x, y - other.y); }
 };
+
+
 
 } // namespace Utils
 #endif
