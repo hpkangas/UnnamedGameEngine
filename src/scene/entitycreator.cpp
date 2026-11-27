@@ -107,12 +107,20 @@ entt::entity createEntityFromTemplate(const nlohmann::json &def, Position positi
     auto velocityDef = def["velocity"];
     Velocity velocity;
     if (vel.x == 0 && vel.y == 0) {
-      velocity = {velocityDef.value("x", 0.0f), velocityDef.value("y", 0.0f)};
+      velocity = {velocityDef["currentVelocity"].value("x", 0.0f),
+                  velocityDef["currentVelocity"].value("y", 0.0f)};
     } else {
       velocity = vel;
     }
 
-    level.registry.emplace<VelocityComponent>(entity, velocity.x, velocity.y);
+    Velocity topVelocity = {velocityDef["topVelocity"].value("x", 0.0f),
+                            velocityDef["topVelocity"].value("y", 0.0f)};
+    Velocity inertia = {velocityDef["inertia"].value("x", 0.0f),
+                        velocityDef["inertia"].value("y", 0.0f)};
+    Velocity increment = {velocityDef["velocityIncrement"].value("x",0.0f),velocityDef["velocityIncrement"].value("y",0.0f)};
+
+    level.registry.emplace<VelocityComponent>(entity, velocity.x, velocity.y, topVelocity.x,
+                                              topVelocity.y, inertia.x, inertia.y, increment.x, increment.y);
   }
 
   // Sprite/render (if present)
@@ -176,7 +184,7 @@ entt::entity createEntityFromTemplate(const nlohmann::json &def, Position positi
   // Health
   if (def.contains("health")) {
     auto healthDef = def["health"];
-    int maxHealth = healthDef.value("maxHealth",1);
+    int maxHealth = healthDef.value("maxHealth", 1);
     level.registry.emplace<HealthComponent>(entity, maxHealth);
   }
 
@@ -226,7 +234,7 @@ entt::entity createEntityFromTemplate(const nlohmann::json &def, Position positi
     auto collision = def["collision"];
     SDL_Rect collisionRect = {collision.value("x", position.x), collision.value("y", position.y),
                               collision.value("w", 0), collision.value("h", 0)};
-    COLLISION collisionType = collision.value("type",COLLISION::EMPTY);
+    COLLISION collisionType = collision.value("type", COLLISION::EMPTY);
     level.registry.emplace<CollisionComponent>(entity, collisionRect, collisionType);
   }
 
@@ -244,7 +252,7 @@ entt::entity createEntityFromTemplate(const nlohmann::json &def, Position positi
 }
 
 entt::entity EntityCreator::createEntity(std::string templateName, Position position,
-  SceneInfo &level) {
+                                         SceneInfo &level) {
   auto tpl = findTemplateByType(templateName);
   if (!tpl.is_null()) {
     return createEntityFromTemplate(tpl, position, Velocity{0, 0}, level);

@@ -16,8 +16,7 @@ public:
 
   void handleDownCollision(VelocityComponent &vc, PositionComponent &pc, CollisionComponent const &cc) const;
   void handleUpCollision(VelocityComponent &vc, PositionComponent &pc, CollisionComponent const &cc) const;
-  void handleLeftCollision(VelocityComponent &vc, PositionComponent &pc, CollisionComponent const &cc) const;
-  void handleRightCollision(VelocityComponent &vc, PositionComponent &pc, CollisionComponent const &cc) const;
+  void handleHorizontalCollisions(VelocityComponent &vc, PositionComponent &pc, CollisionComponent const &cc, Collisions const &collisions) const;
 
   void handleProjectileCollisions();
 

@@ -20,8 +20,8 @@ void CollisionSystem::handleTileCollisions() {
     CollisionComponent const &cc = view.get<CollisionComponent>(entity);
     VelocityComponent &vc = view.get<VelocityComponent>(entity);
     PositionComponent &pc = view.get<PositionComponent>(entity);
-    handleLeftCollision(vc, pc, cc);
-    handleRightCollision(vc, pc, cc);
+    handleHorizontalCollisions(vc, pc, cc, cc.right);
+    handleHorizontalCollisions(vc, pc, cc, cc.left);
 
     handleDownCollision(vc, pc, cc);
     handleUpCollision(vc, pc, cc);
@@ -30,10 +30,10 @@ void CollisionSystem::handleTileCollisions() {
 
 void CollisionSystem::handleDownCollision(VelocityComponent &vc, PositionComponent &pc,
                                           CollisionComponent const &cc) const {
-  std::cout << cc.down.size() << std::endl;
   for (const Collision &collision : cc.down) {
     if (collision.collisionType == COLLISION::SOLID ||
-        collision.collisionType == COLLISION::LADDERSTART) {
+        collision.collisionType == COLLISION::LADDERSTART ||
+        collision.collisionType == COLLISION::PUSHABLE) {
       stopY(vc, pc, collision.positionDifference.y);
       if (vc.isMoving) {
         vc.velocity.y += collision.velocity.y;
@@ -56,36 +56,29 @@ void CollisionSystem::handleUpCollision(VelocityComponent &vc, PositionComponent
   }
 }
 
-void CollisionSystem::handleLeftCollision(VelocityComponent &vc, PositionComponent &pc,
-                                          CollisionComponent const &cc) const {
-  for (const Collision &collision : cc.left) {
+void CollisionSystem::handleHorizontalCollisions(VelocityComponent &vc, PositionComponent &pc,
+                                                 CollisionComponent const &cc,
+                                                 Collisions const &collisions) const {
+  
 
+  for (const Collision &collision : collisions) {
     if (collision.collisionType == COLLISION::SOLID ||
         collision.collisionType == COLLISION::LADDERSTART) {
       stopX(vc, pc, collision.positionDifference.x);
       vc.velocity.x += collision.velocity.x;
-
-      if (cc.collisionType == COLLISION::PUSHABLE) {
-        // stopX(vc, pc, cc.left.positionDifference.x);
-      }
       break;
     }
-  }
-}
 
-void CollisionSystem::handleRightCollision(VelocityComponent &vc, PositionComponent &pc,
-                                           CollisionComponent const &cc) const {
-  for (const Collision &collision : cc.right) {
-    if (collision.collisionType == COLLISION::SOLID ||
-        collision.collisionType == COLLISION::LADDERSTART) {
+    if (collision.collisionType == COLLISION::PC && cc.collisionType == COLLISION::PUSHABLE) {
       stopX(vc, pc, collision.positionDifference.x);
-      vc.velocity.x += collision.velocity.x;
-
-      if (cc.collisionType == COLLISION::PUSHABLE) {
-        // stopX(vc, pc, cc.left.positionDifference.x);
-      }
+      vc.velocity.x = vc.velocity.x + collision.velocity.x;
       break;
+    }
 
+    if (collision.collisionType == COLLISION::PUSHABLE && cc.collisionType == COLLISION::PC) {
+      stopX(vc, pc, collision.positionDifference.x);
+      vc.velocity.x = vc.velocity.x + collision.velocity.x;
+      break;
     }
   }
 }

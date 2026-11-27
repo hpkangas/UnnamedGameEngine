@@ -28,7 +28,8 @@ void GravitySystem::updateGravity(GravityComponent &gravityComponent,
       gravityComponent.gravityState = GRAVITY_STATE::GROUNDED;
 
     } else if (collisionComponent.down.collisionWith(COLLISION::SOLID) ||
-               collisionComponent.down.collisionWith(COLLISION::LADDERSTART)) {
+               collisionComponent.down.collisionWith(COLLISION::LADDERSTART)||
+              collisionComponent.down.collisionWith(COLLISION::PUSHABLE)) {
       gravityComponent.gravityState = GRAVITY_STATE::GROUNDED;
     } else {
       gravityComponent.gravityState = GRAVITY_STATE::AIRBORNE;

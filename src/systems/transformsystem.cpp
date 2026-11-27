@@ -18,12 +18,35 @@ void TransformSystem::updateAll() const {
 void TransformSystem::update(VelocityComponent &velocityComponent,
                              PositionComponent &positionComponent) const {
 
-  const float xvel = velocityComponent.velocity.x;
+  float &xvel = velocityComponent.velocity.x;
   const float yvel = velocityComponent.velocity.y;
-  const int xpos = positionComponent.position.x;
+  int &xpos = positionComponent.position.x;
   const int ypos = positionComponent.position.y;
 
   if (!(xvel == 0)) {
+    if (xvel > 0) {
+      // if (xvel - velocityComponent.inertia.x < 0) {
+      //   xvel = 0;
+      // } else {
+
+      //   xvel = xvel - velocityComponent.inertia.x;
+      // }
+      if (xvel > velocityComponent.topVelocity.x) {
+        xvel = velocityComponent.topVelocity.x;
+      }
+      
+    } else if (xvel < 0) {
+      // if (xvel + velocityComponent.inertia.x > 0) {
+      //   xvel = 0;
+      // } else {
+
+      //   xvel = xvel + velocityComponent.inertia.x;
+      // }
+      if (xvel < -velocityComponent.topVelocity.x) {
+        xvel = -velocityComponent.topVelocity.x;
+      }
+    }
+
     positionComponent.position.x = xpos + xvel;
     positionComponent.tilePosition.x = positionComponent.position.x / Constants::TILE_SIZE;
   }
@@ -55,22 +78,14 @@ void moveRight(VelocityComponent &velocityComponent, PositionComponent &position
   positionComponent.facingRight = true;
   velocityComponent.isMoving = true;
 
-  if (velocityComponent.velocity.x + playerSpeed > playerSpeedMax) {
-    velocityComponent.velocity.x = playerSpeedMax;
-  } else {
-    velocityComponent.velocity.x += playerSpeed;
-  }
+    velocityComponent.velocity.x += velocityComponent.velocityIncrement.x;
 }
 
 void moveLeft(VelocityComponent &velocityComponent, PositionComponent &positionComponent) {
   positionComponent.facingRight = false;
   velocityComponent.isMoving = true;
 
-  if (velocityComponent.velocity.x - playerSpeed < -playerSpeedMax) {
-    velocityComponent.velocity.x = -playerSpeedMax;
-  } else {
-    velocityComponent.velocity.x -= playerSpeed;
-  }
+    velocityComponent.velocity.x -= velocityComponent.velocityIncrement.x;
 }
 
 void moveUp(VelocityComponent &velocityComponent) {

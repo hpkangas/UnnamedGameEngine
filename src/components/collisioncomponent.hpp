@@ -31,6 +31,7 @@ struct Collision {
     collisionType = COLLISION::EMPTY;
     positionDifference = {0, 0};
     velocity = {0, 0};
+    entity = entt::null;
   }
 };
 
@@ -62,7 +63,7 @@ struct CollisionComponent {
   explicit CollisionComponent(SDL_Rect collision, COLLISION collisionType)
       : collisionRect(collision), collisionType(collisionType) {}
   SDL_Rect collisionRect{0, 0, 0, 0};
-  COLLISION collisionType;
+  const COLLISION collisionType;
   Utils::Position center = {(collisionRect.x + collisionRect.w + collisionRect.w) / 2,
                             (collisionRect.y + collisionRect.h + collisionRect.h) / 2};
 
