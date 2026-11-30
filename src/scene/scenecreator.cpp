@@ -1,5 +1,6 @@
 #include "scenecreator.hpp"
-#include "../components/tilecomponent.hpp"
+#include "../components/collisioncomponent.hpp"
+#include "../utilities/constants.hpp"
 #include "../include/json/json.hpp"
 #include "entitycreator.hpp"
 #include <SDL2/SDL_rwops.h>
@@ -54,10 +55,7 @@ void SceneCreator::createEntitiesFromJson(nlohmann::json const &levelJson, Scene
     }
   }
 
-  level.levelLength = x+1000;
-  level.levelHeight = y+1000;
-  editTileGrid(level);
-
+  
   auto entities = levelJson["entities"];
   for (auto entity : entities.items()) {
     std::string type = entity.value().value("type", "");
@@ -65,17 +63,22 @@ void SceneCreator::createEntitiesFromJson(nlohmann::json const &levelJson, Scene
     int posY = entity.value().value("y", 0);
     createTileFromJson(type, posX, posY, level);
   }
+
+  level.levelLength = x+1000;
+  level.levelHeight = y+1000;
+  editTileGrid(level);
 }
 
 void SceneCreator::createTileFromJson(std::string currentValue, int x, int y, SceneInfo &level) {
   EntityCreator::createEntityOnTilePosition(currentValue, Position{x, y}, level);
 }
 
+//Won't work with different sized entities
 void SceneCreator::editTileGrid(SceneInfo &level) {
   level.staticTileGrid.resize(level.levelLength, level.levelHeight + 1);
-  auto tileView = level.registry.view<TileComponent>();
-  for (entt::entity tileEntity : tileView) {
-    TileComponent const &tile = level.registry.get<TileComponent>(tileEntity);
-    level.staticTileGrid.set(tile.tilePosition.x, tile.tilePosition.y, tileEntity);
+  auto positions = level.registry.view<CollisionComponent>();
+  for (entt::entity entity : positions) {
+    CollisionComponent const &cc = level.registry.get<CollisionComponent>(entity);
+    level.staticTileGrid.set(cc.collisionRect.x/ Constants::TILE_SIZE, cc.collisionRect.y/ Constants::TILE_SIZE, entity);
   }
 }

@@ -4,7 +4,6 @@
 
 #include "../include/entt/entt.hpp"
 #include "../utilities/utils.hpp"
-
 using Utils::Position;
 
 struct TileGrid {
@@ -58,7 +57,7 @@ struct TileGrid {
   }
 
   bool isEmpty(int tx, int ty) const {
-    return at(tx, ty).empty() ||at(tx, ty).at(0) == entt::null;
+    return at(tx, ty).empty() || at(tx, ty).at(0) == entt::null;
   }
 
   bool areAllEmpty(std::vector<Position> positions) const {
@@ -76,7 +75,6 @@ struct TileGrid {
       entities.erase(std::remove(entities.begin(), entities.end(), id), entities.end());
     }
   }
-
 };
 
 #endif
