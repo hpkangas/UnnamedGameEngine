@@ -73,7 +73,7 @@ void ControlSystem::determineControlState(entt::entity selectedPlayer) {
   }
 
   checkClimbing(velocityComponent, controlComponent, collisionComponent);
-  velocityComponent.isMoving = false;
+  velocityComponent.isMoved = false;
 }
 
 void ControlSystem::takeInput() {

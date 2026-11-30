@@ -45,6 +45,15 @@ const bool collisionWith(COLLISION collisionType) const{
     return false;
   };
 
+  const bool hasCollidedWithEntity(entt::entity id){
+    for (Collision collision : *this) {
+      if (collision.entity == id) {
+        return true;
+      }
+    }
+    return false;
+  }
+
 
 };
 

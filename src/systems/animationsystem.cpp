@@ -59,14 +59,18 @@ void AnimationSystem::determineAnimationState(AnimationComponent &animationCompo
   }
 
   if (gravityState == GRAVITY_STATE::GROUNDED) {
-    if (velocityComponent->isMoving) {
+    if (velocityComponent->isMoved) {
       animationComponent.animationState = ANIMATION_STATE::WALKING;
     } else {
       animationComponent.animationState = ANIMATION_STATE::STILL;
     }
 
-    if (velocityComponent->isMoving &&
-        (collisionComponent->left.collisionWith(COLLISION::SOLID) || collisionComponent->right.collisionWith(COLLISION::SOLID))) {
+    if (velocityComponent->isMoved &&
+        (collisionComponent->left.collisionWith(COLLISION::SOLID) ||
+         collisionComponent->right.collisionWith(COLLISION::SOLID)||
+         collisionComponent->left.collisionWith(COLLISION::PUSHABLE)||
+         collisionComponent->right.collisionWith(COLLISION::PUSHABLE)
+        )) {
       animationComponent.animationState = ANIMATION_STATE::PUSHING;
     }
 

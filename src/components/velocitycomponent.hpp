@@ -19,7 +19,9 @@ struct VelocityComponent {
   Utils::Velocity topVelocity{0, 0};
   Utils::Velocity velocityIncrement{0, 0};
   Utils::Velocity inertia{0, 0};
+
   bool isMoving = false;
+  bool isMoved = false;
 };
 
 #endif
