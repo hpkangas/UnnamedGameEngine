@@ -22,21 +22,26 @@ public:
                              VelocityComponent const &velocity, entt::entity const entity) const;
 
   void checkLeftCollision(CollisionComponent &a, CollisionComponent const &b, Velocity aVel,
-                          Velocity bVel) const;
+                          Velocity bVel, entt::entity entity) const;
   void checkRightCollision(CollisionComponent &a, CollisionComponent const &b, Velocity aVel,
-                           Velocity bVel) const;
+                           Velocity bVel, entt::entity entity) const;
   void checkUpCollision(CollisionComponent &a, CollisionComponent const &b, Velocity aVel,
-                        Velocity bVel) const;
+                        Velocity bVel, entt::entity entity) const;
   void checkDownCollision(CollisionComponent &a, CollisionComponent const &b, Velocity aVel,
-                          Velocity bVel) const;
+                          Velocity bVel, entt::entity entity) const;
 
   void checkDownRightCollision(CollisionComponent &a, CollisionComponent const &b, Velocity aVel,
-                               Velocity bVel) const;
+                               Velocity bVel, entt::entity entity) const;
 
   void checkDownLeftCollision(CollisionComponent &a, CollisionComponent const &b, Velocity aVel,
-                              Velocity bVel) const;
+                              Velocity bVel, entt::entity entity) const;
+
+  void addCollision(Collisions &collisions, CollisionComponent const &other,
+                    entt::entity otherEntity, Velocity otherVelocity, Position correction) const;
 
   void resetCollisions(CollisionComponent &collisionComponent) const;
+
+  void updateTileGridPosition(CollisionComponent &collisionComponent, entt::entity entity) const;
 
   void updateCollisionRect(CollisionComponent &aComponent,
                            PositionComponent const &objectPositionComponent) const;
