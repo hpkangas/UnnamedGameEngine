@@ -3,10 +3,11 @@
 #include "../include/entt/entt.hpp"
 #include "../include/json/json.hpp"
 #include "../utilities/utils.hpp"
-#include "SDL_rect.h"
+#include "SDL2/SDL_rect.h"
 #include <vector>
+#include <cstdint>
 
-enum class COLLISION {
+enum class COLLISION : std::uint8_t{
   EMPTY = 0,
   SOLID = 1,
   SEMISOLID = 2,

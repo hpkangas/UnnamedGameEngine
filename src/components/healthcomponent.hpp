@@ -1,8 +1,9 @@
 #pragma once
 #ifndef HEALTHCOMPONENT_HPP
 #define HEALTHCOMPONENT_HPP
+#include <cstdint>
 
-enum class HEALTH_STATE { DEAD = 0, DAMAGED = 1, HEALTHY = 2 };
+enum class HEALTH_STATE : std::uint8_t { DEAD = 0, DAMAGED = 1, HEALTHY = 2 };
 
 struct HealthComponent {
   explicit HealthComponent(int maxHealth) : maxHealth(maxHealth) {}

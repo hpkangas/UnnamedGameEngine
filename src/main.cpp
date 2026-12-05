@@ -22,8 +22,7 @@ int main(int argc, char const *argv[]) {
       return 0;
     }
 
-    std::cout << "Initialization complete at " << SDL_GetTicks64() / 1000.0 << " seconds"
-              << std::endl;
+    std::cout << "Initialization complete at " << SDL_GetTicks64() / 1000.0 << " seconds \n";
 
     auto nextFrame = static_cast<double>(SDL_GetTicks64());
 
@@ -43,7 +42,7 @@ int main(int argc, char const *argv[]) {
     TextureManager::clean();
   }
 
-  std::cout << "End after " << SDL_GetTicks64() / 1000.0 << " seconds" << std::endl;
+  std::cout << "End after " << SDL_GetTicks64() / 1000.0 << " seconds \n";
   system.clean();
 
   return 0;

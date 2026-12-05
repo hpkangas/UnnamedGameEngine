@@ -1,7 +1,6 @@
 #pragma once
 #ifndef SCENECREATOR_HPP
 #define SCENECREATOR_HPP
-#include "SDL_rwops.h"
 #include "sceneinfo.hpp"
 #include "../include/json/json.hpp"
 

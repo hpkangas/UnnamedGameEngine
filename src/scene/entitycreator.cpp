@@ -15,8 +15,8 @@
 #include "../include/json/json.hpp"
 #include "../texturemanager.hpp"
 #include "../utilities/constants.hpp"
-#include "SDL_rect.h"
-#include "SDL_render.h"
+#include "SDL2/SDL_rect.h"
+#include "SDL2/SDL_render.h"
 #include <SDL2/SDL_rwops.h>
 #include <cstdio>
 #include <fstream>
@@ -62,7 +62,7 @@ static bool loadEntityTemplatesOnce() {
   try {
     ifs >> g_entityTemplates;
   } catch (const std::exception &e) {
-    std::cout << "EntityCreator: json parse error: " << e.what() << std::endl;
+    std::cout << "EntityCreator: json parse error: " << e.what() << '\n';
     g_entityTemplates = nlohmann::json(); // empty
     return false;
     ifs.close();
@@ -185,13 +185,13 @@ entt::entity createEntityFromTemplate(const nlohmann::json &def, Position positi
 
   // Health
   if (def.contains("health")) {
-    auto healthDef = def["health"];
+    const auto& healthDef = def["health"];
     int maxHealth = healthDef.value("maxHealth", 1);
     level.registry.emplace<HealthComponent>(entity, maxHealth);
   }
 
   if (def.contains("attack")) {
-    auto attackDef = def["attack"];
+    const auto& attackDef = def["attack"];
     const int px = position.x;
     const int py = position.y;
     const SDL_Rect collisionRect = {px + Constants::PLAYER_WIDTH, py, Constants::PLAYER_WIDTH,
@@ -204,7 +204,7 @@ entt::entity createEntityFromTemplate(const nlohmann::json &def, Position positi
   }
 
   if (def.contains("shoot")) {
-    auto shootDef = def["shoot"];
+    const auto& shootDef = def["shoot"];
     int shootFrames = shootDef.value("shootingFrames", 64);
     int launchFrame = shootDef.value("launchFrame", 32);
     int damage = shootDef.value("damage", 1);
@@ -233,7 +233,7 @@ entt::entity createEntityFromTemplate(const nlohmann::json &def, Position positi
   }
 
   if (def.contains("collision")) {
-    auto collision = def["collision"];
+    const auto& collision = def["collision"];
     SDL_Rect collisionRect = {position.x, position.y, collision.value("w", 0),
                               collision.value("h", 0)};
     COLLISION collisionType = collision.value("type", COLLISION::EMPTY);
@@ -253,7 +253,7 @@ entt::entity createEntityFromTemplate(const nlohmann::json &def, Position positi
   return entity;
 }
 
-entt::entity EntityCreator::createEntity(std::string templateName, Position position,
+entt::entity EntityCreator::createEntity(std::string const &templateName, Position position,
                                          SceneInfo &level) {
   auto tpl = findTemplateByType(templateName);
   if (!tpl.is_null()) {
@@ -262,7 +262,7 @@ entt::entity EntityCreator::createEntity(std::string templateName, Position posi
   return entt::null;
 }
 
-entt::entity EntityCreator::createEntity(std::string templateName, Position position,
+entt::entity EntityCreator::createEntity(std::string const &templateName, Position position,
                                          Velocity velocity, SceneInfo &level) {
   auto tpl = findTemplateByType(templateName);
   if (!tpl.is_null()) {
@@ -271,7 +271,7 @@ entt::entity EntityCreator::createEntity(std::string templateName, Position posi
   return entt::null;
 }
 
-entt::entity EntityCreator::createEntityOnTilePosition(std::string templateName, Position position,
+entt::entity EntityCreator::createEntityOnTilePosition(std::string const &templateName, Position position,
                                                        SceneInfo &level) {
   position.x = position.x * Constants::TILE_SIZE;
   position.y = position.y * Constants::TILE_SIZE;

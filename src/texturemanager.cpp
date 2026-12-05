@@ -1,6 +1,6 @@
 #include "texturemanager.hpp"
 #include "SDL_error.h"
-#include "SDL_render.h"
+#include "SDL2/SDL_render.h"
 #include "system.hpp"
 
 #include <algorithm>
@@ -24,12 +24,12 @@ Texture TextureManager::loadTexture(const std::string &fileName) {
 
     if (texture.texture == nullptr) {
       std::cout << "ERROR creating texture from " << fileName << ": " << SDL_GetError()
-                << std::endl;
+                << '\n';
     }
 
     texture.name = fileName;
   } else {
-    std::cout << "ERROR loading file " << fileName << ": " << IMG_GetError() << std::endl;
+    std::cout << "ERROR loading file " << fileName << ": " << IMG_GetError() << '\n';
   }
 
   return texture;
@@ -72,7 +72,7 @@ int TextureManager::getTextureIndex(const std::string &textureName) {
     return it->second;
   }
 
-  std::cout << "TextureManager: texture not found: " << textureName << std::endl;
+  std::cout << "TextureManager: texture not found: " << textureName << '\n';
 
   auto fallback = textureIndexes.find("error.png");
   if (fallback != textureIndexes.end()) {

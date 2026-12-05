@@ -2,7 +2,7 @@
 #define RENDERSYSTEM_HPP
 #include "../components/rendercomponent.hpp"
 #include "../scene/sceneinfo.hpp"
-#include "SDL_rect.h"
+#include "SDL2/SDL_rect.h"
 
 class RenderSystem {
   void renderStatic(const RenderInfo &RenderInfo) const;

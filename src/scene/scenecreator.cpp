@@ -9,6 +9,7 @@
 #include <iostream>
 #include <ostream>
 #include <string>
+#include <utility>
 
 SceneInfo SceneCreator::createLevel() {
   SceneInfo level;
@@ -31,7 +32,7 @@ nlohmann::json SceneCreator::getLevelJson(std::string const &filePath) {
   try {
     ifs >> levelJson;
   } catch (const std::exception &e) {
-    std::cout << "SceneCreator: json parse error: " << e.what() << std::endl;
+    std::cout << "SceneCreator: json parse error: " << e.what() << '\n';
     levelJson = nlohmann::json(); // empty
   }
   ifs.close();
@@ -44,10 +45,10 @@ void SceneCreator::createEntitiesFromJson(nlohmann::json const &levelJson, Scene
 
   std::cout << "Creating scene" << "\n";
   auto tiles = levelJson["tiles"];
-  for (auto row : tiles.items()) {
+  for (const auto& row : tiles.items()) {
     y++;
     x = 0;
-    for (auto col : row.value().items()) {
+    for (const auto& col : row.value().items()) {
       if (col.value() != "") {
         createTileFromJson(col.value(), x, y, level);
       }
@@ -57,7 +58,7 @@ void SceneCreator::createEntitiesFromJson(nlohmann::json const &levelJson, Scene
 
   
   auto entities = levelJson["entities"];
-  for (auto entity : entities.items()) {
+  for (const auto& entity : entities.items()) {
     std::string type = entity.value().value("type", "");
     int posX = entity.value().value("x", 0);
     int posY = entity.value().value("y", 0);
@@ -70,7 +71,7 @@ void SceneCreator::createEntitiesFromJson(nlohmann::json const &levelJson, Scene
 }
 
 void SceneCreator::createTileFromJson(std::string currentValue, int x, int y, SceneInfo &level) {
-  EntityCreator::createEntityOnTilePosition(currentValue, Position{x, y}, level);
+  EntityCreator::createEntityOnTilePosition(std::move(currentValue), Position{x, y}, level);
 }
 
 //Won't work with different sized entities

@@ -1,7 +1,7 @@
 #ifndef PROJECTILECOMPONENT_HPP
 #define PROJECTILECOMPONENT_HPP
 #include "../include/entt/entt.hpp"
-#include <SDL_rect.h>
+#include <SDL2/SDL_rect.h>
 
 
 struct ProjectileComponent {

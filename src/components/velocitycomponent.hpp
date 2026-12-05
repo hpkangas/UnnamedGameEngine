@@ -8,12 +8,11 @@ constexpr float playerJumpSpeed = -16.0f;
 constexpr float playerClimbingSpeedMax = 4.0f;
 
 struct VelocityComponent {
-  VelocityComponent(){}
   VelocityComponent(float x, float y) : velocity({x, y}) {}
   VelocityComponent(float x, float y, float topX, float topY, float inertiaX, float inertiaY,
                     float incrementX, float incrementY)
-      : velocity({x, y}), topVelocity(topX, topY), inertia(inertiaX, inertiaY),
-        velocityIncrement(incrementX, incrementY) {}
+      : velocity({x, y}), topVelocity({topX, topY}), inertia({inertiaX, inertiaY}),
+        velocityIncrement({incrementX, incrementY}) {}
 
   Utils::Velocity velocity{0, 0};
   Utils::Velocity topVelocity{0, 0};

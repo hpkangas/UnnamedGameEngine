@@ -1,7 +1,8 @@
 #ifndef CONTROLCOMPONENT_HPP
 #define CONTROLCOMPONENT_HPP
 
-enum class CONTROL_STATE {
+#include <cstdint>
+enum class CONTROL_STATE : std::uint8_t{
   DEAD = 0,
   NORMAL = 1,
   AIRBORNE = 2,

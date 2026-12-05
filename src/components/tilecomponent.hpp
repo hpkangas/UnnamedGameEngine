@@ -3,7 +3,14 @@
 #include "../include/json/json.hpp"
 #include "../utilities/utils.hpp"
 
-enum class TILE { EMPTY = 0, SOLID = 1, SEMISOLID = 2, LADDER = 3, LADDERSTART = 4, PUSHABLE = 5 };
+enum class TILE : std::uint8_t {
+  EMPTY = 0,
+  SOLID = 1,
+  SEMISOLID = 2,
+  LADDER = 3,
+  LADDERSTART = 4,
+  PUSHABLE = 5
+};
 
 NLOHMANN_JSON_SERIALIZE_ENUM(TILE, {
                                        {TILE::EMPTY, "EMPTY"},

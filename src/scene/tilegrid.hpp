@@ -50,7 +50,7 @@ struct TileGrid {
     }
   }
 
-  void addTiles(std::vector<Position> positions, entt::entity entity) {
+  void addTiles(const std::vector<Position>& positions, entt::entity entity) {
     for (const auto &pos : positions) {
       set(pos.x, pos.y, entity);
     }
@@ -60,7 +60,7 @@ struct TileGrid {
     return at(tx, ty).empty() || at(tx, ty).at(0) == entt::null;
   }
 
-  bool areAllEmpty(std::vector<Position> positions) const {
+  bool areAllEmpty(const std::vector<Position>& positions) const {
     for (const auto &pos : positions) {
       if (!isEmpty(pos.x, pos.y)) {
         return false;

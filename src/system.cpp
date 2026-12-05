@@ -26,13 +26,13 @@ void System::init(const char *title, const int xpos, const int ypos, const int w
 
     window = SDL_CreateWindow(title, xpos, ypos, width, height, flags);
     if (!window) {
-      std::cout << SDL_GetError() << std::endl;
+      std::cout << SDL_GetError() << '\n';
       isRunning = false;
     }
 
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!renderer) {
-      std::cout << SDL_GetError() << std::endl;
+      std::cout << SDL_GetError() << '\n';
       isRunning = false;
     } else {
       SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);

@@ -4,8 +4,8 @@
 #include "../components/positioncomponent.hpp"
 #include "../system.hpp"
 #include "../texturemanager.hpp"
-#include "SDL_rect.h"
-#include "SDL_render.h"
+#include "SDL2/SDL_rect.h"
+#include "SDL2/SDL_render.h"
 #include <algorithm>
 #include <vector>
 

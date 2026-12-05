@@ -2,10 +2,10 @@
 #ifndef RENDERCOMPONENT_HPP
 #define RENDERCOMPONENT_HPP
 
-#include "SDL_render.h"
+#include "SDL2/SDL_render.h"
 #include "../include/json/json.hpp"
 
-enum class RENDER_LAYER {
+enum class RENDER_LAYER : std::uint8_t {
   PLAYER_CHARACTER = 0,
   PLAYER_PROJECTILE = 1,
   ENEMY_CHARACTER = 2,

@@ -1,12 +1,12 @@
 #ifndef ANIMATIONCOMPONENT_HPP
 #define ANIMATIONCOMPONENT_HPP
-
+#include <cstdint>
 struct AnimationFrame {
   int spriteSheetY = 0;
   int maxFrames = 0;
 };
 
-enum class ANIMATION_STATE {
+enum class ANIMATION_STATE : std::uint8_t{
   STILL = 0,
   WALKING = 1,
   PUSHING = 2,
