@@ -21,6 +21,8 @@ public:
   void moveDown(VelocityComponent &velocityComponent) ;
   void stopX(VelocityComponent &velocityComponent, PositionComponent &positionComponent) ;
   void stopX(VelocityComponent &velocityComponent, PositionComponent &positionComponent, int xposDif) ;
+  void moveToX(VelocityComponent &velocityComponent, PositionComponent &positionComponent,
+             int xposDif) ;
   void stopY(VelocityComponent &velocityComponent, PositionComponent &positionComponent) ;
   void stopY(VelocityComponent &velocityComponent, PositionComponent &positionComponent, int yposDif) ;
   void jump(VelocityComponent &velocityComponent) ;

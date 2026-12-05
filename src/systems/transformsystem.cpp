@@ -1,5 +1,6 @@
 #include "transformsystem.hpp"
 #include "../utilities/constants.hpp"
+#include <iostream>
 
 void TransformSystem::updateAll() const {
   auto view = currentLevel->registry.view<PositionComponent, VelocityComponent>();
@@ -21,20 +22,20 @@ void TransformSystem::update(VelocityComponent &velocityComponent,
   if (!(xvel == 0)) {
     if (xvel > 0) {
 
-      if (!velocityComponent.isMoving) {
-        xvel = xvel * velocityComponent.inertia.x;
-      }
-      if (xvel > velocityComponent.topVelocity.x) {
-        xvel = velocityComponent.topVelocity.x;
+      // if (!velocityComponent.isMoving) {
+      //   xvel = xvel * velocityComponent.inertia.x;
+      // }
+      if (xvel > velocityComponent.currentTopVelocity.x) {
+        xvel = velocityComponent.currentTopVelocity.x;
       }
 
     } else if (xvel < 0) {
 
-      if (!velocityComponent.isMoving) {
-        xvel = xvel * velocityComponent.inertia.x;
-      }
-      if (xvel < -velocityComponent.topVelocity.x) {
-        xvel = -velocityComponent.topVelocity.x;
+      // if (!velocityComponent.isMoving) {
+      //   xvel = xvel * velocityComponent.inertia.x;
+      // }
+      if (xvel < -velocityComponent.currentTopVelocity.x) {
+        xvel = -velocityComponent.currentTopVelocity.x;
       }
     }
 
@@ -50,6 +51,8 @@ void TransformSystem::update(VelocityComponent &velocityComponent,
     positionComponent.position.y = ypos + yvel;
     positionComponent.tilePosition.y = positionComponent.position.y / Constants::TILE_SIZE;
   }
+
+  velocityComponent.currentTopVelocity.x = velocityComponent.topVelocity.x;
 }
 
 void moveRight(VelocityComponent &velocityComponent, PositionComponent &positionComponent) {
@@ -103,6 +106,11 @@ void stopX(VelocityComponent &velocityComponent, PositionComponent &positionComp
     }
     velocityComponent.velocity.x = 0;
   }
+}
+
+void moveToX(VelocityComponent &velocityComponent, PositionComponent &positionComponent,
+             int xposDif) {
+  positionComponent.position.x = positionComponent.position.x - xposDif;
 }
 
 void stopY(VelocityComponent &velocityComponent, PositionComponent &positionComponent) {

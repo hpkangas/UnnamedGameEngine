@@ -17,6 +17,7 @@ struct VelocityComponent {
 
   Utils::Velocity velocity{0, 0};
   Utils::Velocity topVelocity{0, 0};
+  Utils::Velocity currentTopVelocity = topVelocity;
   Utils::Velocity velocityIncrement{0, 0};
   Utils::Velocity inertia{0, 0};
 

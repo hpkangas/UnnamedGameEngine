@@ -68,12 +68,21 @@ void CollisionSystem::handleHorizontalCollisions(VelocityComponent &vc, Position
       vc.velocity.x += collision.velocity.x;
     }
 
-    if (collision.collisionType == COLLISION::PC && cc.collisionType == COLLISION::PUSHABLE) {
-      vc.velocity.x = vc.velocity.x + collision.velocity.x;
-    }
-
     if (collision.collisionType == COLLISION::PUSHABLE && cc.collisionType == COLLISION::PC) {
-      vc.velocity.x = collision.velocity.x;
+      auto &vel = currentLevel->registry.get<VelocityComponent>(collision.entity);
+      if(vc.velocity.x > 0) {
+        stopX(vc, pc, collision.positionDifference.x);
+        vel.velocity.x += vel.velocityIncrement.x;
+        vc.currentTopVelocity.x = vel.topVelocity.x;
+      } else if(vc.velocity.x < 0) {
+        stopX(vc, pc, collision.positionDifference.x);
+
+        vel.velocity.x -= vel.velocityIncrement.x;
+        vc.currentTopVelocity.x = vel.topVelocity.x;
+      }
+      vc.velocity.x = vel.velocity.x;
+
+    } else {
     }
   }
 }

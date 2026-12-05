@@ -79,7 +79,7 @@ void CollisionDetectionSystem::checkLeftCollision(CollisionComponent &a,
   if (!a.left.hasCollidedWithEntity(entity)) {
     if (Physics::collisionLeft(a.collisionRect, aVel, b.collisionRect, bVel)) {
       Position positionDifference = {0, 0};
-      if (b.collisionType == COLLISION::SOLID) {
+      if (b.collisionType == COLLISION::SOLID|| b.collisionType == COLLISION::PUSHABLE) {
         positionDifference = {a.collisionRect.x - (b.collisionRect.x + b.collisionRect.w), 0};
       }
 
@@ -94,10 +94,7 @@ void CollisionDetectionSystem::checkRightCollision(CollisionComponent &a,
   if (!a.right.hasCollidedWithEntity(entity)) {
 
     if (Physics::collisionRight(a.collisionRect, aVel, b.collisionRect, bVel)) {
-      Position positionDifference = {0, 0};
-      if (b.collisionType == COLLISION::SOLID) {
-        positionDifference = {(a.collisionRect.x + a.collisionRect.w) - b.collisionRect.x, 0};
-      }
+      Position positionDifference = {(a.collisionRect.x + a.collisionRect.w) - b.collisionRect.x, 0};
 
       addCollision(a.right, b, entity, bVel, positionDifference);
     }
@@ -109,10 +106,7 @@ void CollisionDetectionSystem::checkUpCollision(CollisionComponent &a, Collision
                                                 entt::entity entity) const {
   if (!a.up.hasCollidedWithEntity(entity)) {
     if (Physics::collisionUp(a.collisionRect, aVel, b.collisionRect, bVel)) {
-      Position positionDifference = {0, 0};
-      if (b.collisionType == COLLISION::SOLID) {
-        positionDifference = {0, a.collisionRect.y - (b.collisionRect.y + b.collisionRect.h)};
-      }
+      Position positionDifference = {0, a.collisionRect.y - (b.collisionRect.y + b.collisionRect.h)};
 
       addCollision(a.up, b, entity, bVel, positionDifference);
     }
@@ -125,10 +119,7 @@ void CollisionDetectionSystem::checkDownCollision(CollisionComponent &a,
 
   if (!a.up.hasCollidedWithEntity(entity)) {
     if (Physics::collisionDown(a.collisionRect, aVel, b.collisionRect, bVel)) {
-      Position positionDifference = {0, 0};
-      if (b.collisionType == COLLISION::SOLID || b.collisionType == COLLISION::LADDERSTART) {
-        positionDifference = {0, (a.collisionRect.y + a.collisionRect.h) - b.collisionRect.y};
-      }
+      Position positionDifference = {0, (a.collisionRect.y + a.collisionRect.h) - b.collisionRect.y};
       addCollision(a.down, b, entity, bVel, positionDifference);
     }
   }
