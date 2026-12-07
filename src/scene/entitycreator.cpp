@@ -2,6 +2,7 @@
 #include "../components/aicomponent.hpp"
 #include "../components/animationcomponent.hpp"
 #include "../components/attackcomponent.hpp"
+#include "../components/pushablecomponent.hpp"
 #include "../components/collisioncomponent.hpp"
 #include "../components/controlcomponent.hpp"
 #include "../components/gravitycomponent.hpp"
@@ -238,6 +239,11 @@ entt::entity createEntityFromTemplate(const nlohmann::json &def, Position positi
                               collision.value("h", 0)};
     COLLISION collisionType = collision.value("type", COLLISION::EMPTY);
     level.registry.emplace<CollisionComponent>(entity, collisionRect, collisionType);
+  }
+
+  if(def.contains("pushable")){
+    const auto& pushable = def["pushable"];
+    level.registry.emplace<PushableComponent>(entity);
   }
 
   if (def.contains("tile")) {

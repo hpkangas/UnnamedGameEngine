@@ -59,7 +59,7 @@ void AnimationSystem::determineAnimationState(AnimationComponent &animationCompo
   }
 
   if (gravityState == GRAVITY_STATE::GROUNDED) {
-    if (velocityComponent->isMoved) {
+    if (velocityComponent->isMoved || velocityComponent->isMoving) {
       animationComponent.animationState = ANIMATION_STATE::WALKING;
     } else {
       animationComponent.animationState = ANIMATION_STATE::STILL;
