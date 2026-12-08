@@ -50,11 +50,13 @@ public:
   void checkProjectileCollision(ProjectileComponent &projectile,
                                 CollisionComponent const &projectileCollision) const;
 
-                   void handlePushableCollisions();
+  void handlePushableCollisions();
 
-  void checkPushableCollisions(VelocityComponent &vc, PositionComponent &pc, Collision const &collision, entt::entity entity) const;
+  void checkPushableCollisions(VelocityComponent &vc, PositionComponent &pc,
+                               Collision const &collision, entt::entity playerEntity,
+                               entt::entity entity) const;
   void checkPushablePushed(VelocityComponent &vc, PositionComponent &pc,
-                              CollisionComponent const &cc, entt::entity entity) const;               
+                           CollisionComponent const &cc, entt::entity entity) const;
 };
 
 #endif

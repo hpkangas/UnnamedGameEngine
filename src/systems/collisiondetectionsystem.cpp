@@ -12,6 +12,7 @@
 
 void CollisionDetectionSystem::update() {
 
+  //repetition TODO update only entities that have moved or changed position due to player input or physics
   CollisionDetectionSystem::resetCollisions();
   CollisionDetectionSystem::updateCollisionComponents();
   CollisionDetectionSystem::checkCollisions();
@@ -45,13 +46,13 @@ void CollisionDetectionSystem::handlePushableCollisions() {
 
     for (Collision const &collision : cc.right) {
       if (collision.collisionType == COLLISION::PUSHABLE && cc.collisionType == COLLISION::PC) {
-        checkPushableCollisions(vc, pc, collision, collision.entity);
+        checkPushableCollisions(vc, pc, collision, entity, collision.entity);
       }
     }
 
     for (Collision const &collision : cc.left) {
       if (collision.collisionType == COLLISION::PUSHABLE && cc.collisionType == COLLISION::PC) {
-        checkPushableCollisions(vc, pc, collision, collision.entity);
+        checkPushableCollisions(vc, pc, collision, entity, collision.entity);
       }
     }
   }
@@ -59,12 +60,12 @@ void CollisionDetectionSystem::handlePushableCollisions() {
 
 void CollisionDetectionSystem::checkPushableCollisions(VelocityComponent &vc, PositionComponent &pc,
                                                        Collision const &collision,
+                                                       entt::entity playerEntity,
                                                        entt::entity entity) const {
   auto &pushableVel = currentLevel->registry.get<VelocityComponent>(entity);
   auto &pushable = currentLevel->registry.get<PushableComponent>(entity);
 
   if (pushable.canMove) {
-
     if (vc.velocity.x > 0) {
       pushableVel.velocity.x += pushableVel.velocityIncrement.x;
     } else if (vc.velocity.x < 0) {
@@ -73,7 +74,7 @@ void CollisionDetectionSystem::checkPushableCollisions(VelocityComponent &vc, Po
     stopX(vc, pc, collision.positionDifference.x);
 
     pushable.isPushed = true;
-    pushable.pushedBy = entity;
+    pushable.pushedBy = playerEntity;
     vc.currentTopVelocity.x = pushableVel.topVelocity.x;
     vc.velocity.x = pushableVel.velocity.x;
   } else {
