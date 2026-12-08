@@ -1,16 +1,25 @@
 #include "collisiondetectionsystem.hpp"
 #include "../components/collisioncomponent.hpp"
+#include "../components/controlcomponent.hpp"
 #include "../components/positioncomponent.hpp"
 #include "../components/projectilecomponent.hpp"
+#include "../components/pushablecomponent.hpp"
 #include "../components/velocitycomponent.hpp"
 #include "../utilities/constants.hpp"
 #include "../utilities/physics.hpp"
+#include "transformsystem.hpp"
 #include <cstdio>
 
 void CollisionDetectionSystem::update() {
 
+  CollisionDetectionSystem::resetCollisions();
   CollisionDetectionSystem::updateCollisionComponents();
   CollisionDetectionSystem::checkCollisions();
+  CollisionDetectionSystem::handlePushableCollisions();
+  CollisionDetectionSystem::updateCollisionComponents();
+
+  CollisionDetectionSystem::checkCollisions();
+
   CollisionDetectionSystem::checkGenericCollisions();
 }
 
@@ -22,6 +31,53 @@ void CollisionDetectionSystem::checkCollisions() {
     PositionComponent const &pc = view.get<PositionComponent>(entity);
     VelocityComponent const &vc = view.get<VelocityComponent>(entity);
     checkCollisionsOnGrid(cc, pc, vc, entity);
+  }
+}
+
+void CollisionDetectionSystem::handlePushableCollisions() {
+  auto &reg = currentLevel->registry;
+  auto view =
+      reg.view<CollisionComponent, PositionComponent, VelocityComponent, ControlComponent>();
+  for (auto entity : view) {
+    CollisionComponent const &cc = view.get<CollisionComponent>(entity);
+    VelocityComponent &vc = view.get<VelocityComponent>(entity);
+    PositionComponent &pc = view.get<PositionComponent>(entity);
+
+    for (Collision const &collision : cc.right) {
+      if (collision.collisionType == COLLISION::PUSHABLE && cc.collisionType == COLLISION::PC) {
+        checkPushableCollisions(vc, pc, collision, collision.entity);
+      }
+    }
+
+    for (Collision const &collision : cc.left) {
+      if (collision.collisionType == COLLISION::PUSHABLE && cc.collisionType == COLLISION::PC) {
+        checkPushableCollisions(vc, pc, collision, collision.entity);
+      }
+    }
+  }
+}
+
+void CollisionDetectionSystem::checkPushableCollisions(VelocityComponent &vc, PositionComponent &pc,
+                                                       Collision const &collision,
+                                                       entt::entity entity) const {
+  auto &pushableVel = currentLevel->registry.get<VelocityComponent>(entity);
+  auto &pushable = currentLevel->registry.get<PushableComponent>(entity);
+
+  if (pushable.canMove) {
+
+    if (vc.velocity.x > 0) {
+      pushableVel.velocity.x += pushableVel.velocityIncrement.x;
+    } else if (vc.velocity.x < 0) {
+      pushableVel.velocity.x -= pushableVel.velocityIncrement.x;
+    }
+    stopX(vc, pc, collision.positionDifference.x);
+
+    pushable.isPushed = true;
+    pushable.pushedBy = entity;
+    vc.currentTopVelocity.x = pushableVel.topVelocity.x;
+    vc.velocity.x = pushableVel.velocity.x;
+  } else {
+    stopX(vc, pc, collision.positionDifference.x);
   }
 }
 
@@ -79,9 +135,7 @@ void CollisionDetectionSystem::checkLeftCollision(CollisionComponent &a,
   if (!a.left.hasCollidedWithEntity(entity)) {
     if (Physics::collisionLeft(a.collisionRect, aVel, b.collisionRect, bVel)) {
       Position positionDifference = {0, 0};
-      if (b.collisionType == COLLISION::SOLID|| b.collisionType == COLLISION::PUSHABLE) {
-        positionDifference = {a.collisionRect.x - (b.collisionRect.x + b.collisionRect.w), 0};
-      }
+      positionDifference = {a.collisionRect.x - (b.collisionRect.x + b.collisionRect.w), 0};
 
       addCollision(a.left, b, entity, bVel, positionDifference);
     }
@@ -94,7 +148,8 @@ void CollisionDetectionSystem::checkRightCollision(CollisionComponent &a,
   if (!a.right.hasCollidedWithEntity(entity)) {
 
     if (Physics::collisionRight(a.collisionRect, aVel, b.collisionRect, bVel)) {
-      Position positionDifference = {(a.collisionRect.x + a.collisionRect.w) - b.collisionRect.x, 0};
+      Position positionDifference = {(a.collisionRect.x + a.collisionRect.w) - b.collisionRect.x,
+                                     0};
 
       addCollision(a.right, b, entity, bVel, positionDifference);
     }
@@ -106,7 +161,8 @@ void CollisionDetectionSystem::checkUpCollision(CollisionComponent &a, Collision
                                                 entt::entity entity) const {
   if (!a.up.hasCollidedWithEntity(entity)) {
     if (Physics::collisionUp(a.collisionRect, aVel, b.collisionRect, bVel)) {
-      Position positionDifference = {0, a.collisionRect.y - (b.collisionRect.y + b.collisionRect.h)};
+      Position positionDifference = {0,
+                                     a.collisionRect.y - (b.collisionRect.y + b.collisionRect.h)};
 
       addCollision(a.up, b, entity, bVel, positionDifference);
     }
@@ -117,9 +173,10 @@ void CollisionDetectionSystem::checkDownCollision(CollisionComponent &a,
                                                   CollisionComponent const &b, Velocity aVel,
                                                   Velocity bVel, entt::entity entity) const {
 
-  if (!a.up.hasCollidedWithEntity(entity)) {
+  if (!a.down.hasCollidedWithEntity(entity)) {
     if (Physics::collisionDown(a.collisionRect, aVel, b.collisionRect, bVel)) {
-      Position positionDifference = {0, (a.collisionRect.y + a.collisionRect.h) - b.collisionRect.y};
+      Position positionDifference = {0,
+                                     (a.collisionRect.y + a.collisionRect.h) - b.collisionRect.y};
       addCollision(a.down, b, entity, bVel, positionDifference);
     }
   }
@@ -130,10 +187,8 @@ void CollisionDetectionSystem::checkDownRightCollision(CollisionComponent &a,
                                                        Velocity bVel, entt::entity entity) const {
   if (!a.downRight.hasCollidedWithEntity(entity)) {
     if (Physics::collisionDownRight(a.collisionRect, b.collisionRect, aVel)) {
-      if (b.collisionType == COLLISION::SOLID || b.collisionType == COLLISION::LADDERSTART) {
-        Position positionDifference = {0, 0};
-        addCollision(a.downRight, b, entity, bVel, positionDifference);
-      }
+      Position positionDifference = {0, 0};
+      addCollision(a.downRight, b, entity, bVel, positionDifference);
     }
   }
 }
@@ -143,10 +198,8 @@ void CollisionDetectionSystem::checkDownLeftCollision(CollisionComponent &a,
                                                       Velocity bVel, entt::entity entity) const {
   if (!a.downLeft.hasCollidedWithEntity(entity)) {
     if (Physics::collisionDownRight(a.collisionRect, b.collisionRect, aVel)) {
-      if (b.collisionType == COLLISION::SOLID || b.collisionType == COLLISION::LADDERSTART) {
-        Position positionDifference = {0, 0};
-        addCollision(a.downLeft, b, entity, bVel, positionDifference);
-      }
+      Position positionDifference = {0, 0};
+      addCollision(a.downLeft, b, entity, bVel, positionDifference);
     }
   }
 }
@@ -193,7 +246,6 @@ void CollisionDetectionSystem::updateCollisionComponents() {
     CollisionComponent &cc = view.get<CollisionComponent>(entity);
     PositionComponent const &pc = view.get<PositionComponent>(entity);
     updateCollisionRect(cc, pc);
-    resetCollisions(cc);
     updateTileGridPosition(cc, entity);
   }
 }
@@ -229,7 +281,17 @@ void CollisionDetectionSystem::updateCollisionRect(
           2};
 }
 
-void CollisionDetectionSystem::resetCollisions(CollisionComponent &collisionComponent) const {
+void CollisionDetectionSystem::resetCollisions() const {
+  auto &reg = currentLevel->registry;
+  auto view = reg.view<CollisionComponent, PositionComponent, VelocityComponent>();
+
+  for (auto entity : view) {
+    CollisionComponent &cc = view.get<CollisionComponent>(entity);
+    resetCollision(cc);
+  }
+}
+
+void CollisionDetectionSystem::resetCollision(CollisionComponent &collisionComponent) const {
   collisionComponent.down.clear();
   collisionComponent.up.clear();
   collisionComponent.left.clear();

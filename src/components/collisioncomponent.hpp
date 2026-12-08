@@ -70,7 +70,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(COLLISION, {{COLLISION::EMPTY, "EMPTY"},
                                          {COLLISION::PROJECTILE, "PROJECTILE"}})
 
 struct CollisionComponent {
-  explicit CollisionComponent(SDL_Rect collision, COLLISION collisionType)
+  CollisionComponent(SDL_Rect collision, COLLISION collisionType)
       : collisionRect(collision), collisionType(collisionType) {}
   SDL_Rect collisionRect{0, 0, 0, 0};
   const COLLISION collisionType;

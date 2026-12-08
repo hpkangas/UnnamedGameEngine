@@ -2,6 +2,7 @@
 #include "../components/aicomponent.hpp"
 #include "../components/healthcomponent.hpp"
 #include "../components/projectilecomponent.hpp"
+#include "../components/pushablecomponent.hpp"
 #include "transformsystem.hpp"
 #include <cstdio>
 #include <iostream>
@@ -9,6 +10,7 @@
 using namespace Utils;
 
 void CollisionSystem::update() {
+  // handlePushableCollisions();
   handleTileCollisions();
   handleProjectileCollisions();
 }
@@ -21,11 +23,11 @@ void CollisionSystem::handleTileCollisions() {
     VelocityComponent &vc = view.get<VelocityComponent>(entity);
     PositionComponent &pc = view.get<PositionComponent>(entity);
 
-    handleHorizontalCollisions(vc, pc, cc, cc.right);
-    handleHorizontalCollisions(vc, pc, cc, cc.left);
-
+    handleHorizontalCollisions(vc, pc, cc, cc.right, entity);
+    handleHorizontalCollisions(vc, pc, cc, cc.left, entity);
     handleDownCollision(vc, pc, cc);
     handleUpCollision(vc, pc, cc);
+    checkPushablePushed(vc, pc, cc, entity);
   }
 }
 
@@ -59,30 +61,23 @@ void CollisionSystem::handleUpCollision(VelocityComponent &vc, PositionComponent
 
 void CollisionSystem::handleHorizontalCollisions(VelocityComponent &vc, PositionComponent &pc,
                                                  CollisionComponent const &cc,
-                                                 Collisions const &collisions) const {
+                                                 Collisions const &collisions,
+                                                 entt::entity entity) const {
 
-  for (const Collision &collision : collisions) {
+  for (Collision const &collision : collisions) {
     if (collision.collisionType == COLLISION::SOLID ||
         collision.collisionType == COLLISION::LADDERSTART) {
       stopX(vc, pc, collision.positionDifference.x);
       vc.velocity.x += collision.velocity.x;
-    }
-
-    if (collision.collisionType == COLLISION::PUSHABLE && cc.collisionType == COLLISION::PC) {
-      auto &vel = currentLevel->registry.get<VelocityComponent>(collision.entity);
-      if(vc.velocity.x > 0) {
-        stopX(vc, pc, collision.positionDifference.x);
-        vel.velocity.x += vel.velocityIncrement.x;
-        vc.currentTopVelocity.x = vel.topVelocity.x;
-      } else if(vc.velocity.x < 0) {
-        stopX(vc, pc, collision.positionDifference.x);
-
-        vel.velocity.x -= vel.velocityIncrement.x;
-        vc.currentTopVelocity.x = vel.topVelocity.x;
+      if(cc.collisionType == COLLISION::PUSHABLE){
+        auto &pushable = currentLevel->registry.get<PushableComponent>(entity);
+        pushable.canMove = false;
+        auto &playervc = currentLevel->registry.get<VelocityComponent>(pushable.pushedBy);
+        auto &playerpc = currentLevel->registry.get<PositionComponent>(pushable.pushedBy);
+        //not enough
+          stopX(playervc, playerpc);
+        
       }
-      vc.velocity.x = vel.velocity.x;
-
-    } else {
     }
   }
 }
@@ -120,5 +115,56 @@ void CollisionSystem::handleProjectileCollisions() {
         }
       }
     }
+  }
+}
+
+void CollisionSystem::handlePushableCollisions() {
+  auto &reg = currentLevel->registry;
+  auto view = reg.view<CollisionComponent, PositionComponent, VelocityComponent>();
+  for (auto entity : view) {
+    CollisionComponent const &cc = view.get<CollisionComponent>(entity);
+    VelocityComponent &vc = view.get<VelocityComponent>(entity);
+    PositionComponent &pc = view.get<PositionComponent>(entity);
+
+    for (Collision const &collision : cc.right) {
+      if (collision.collisionType == COLLISION::PUSHABLE && cc.collisionType == COLLISION::PC) {
+        checkPushableCollisions(vc, pc, collision, collision.entity);
+      }
+    }
+
+    for (Collision const &collision : cc.left) {
+      if (collision.collisionType == COLLISION::PUSHABLE && cc.collisionType == COLLISION::PC) {
+        checkPushableCollisions(vc, pc, collision, collision.entity);
+      }
+    }
+  }
+}
+
+void CollisionSystem::checkPushableCollisions(VelocityComponent &vc, PositionComponent &pc,
+                                              Collision const &collision,
+                                              entt::entity entity) const {
+  auto &pushableVel = currentLevel->registry.get<VelocityComponent>(entity);
+  auto &pushable = currentLevel->registry.get<PushableComponent>(entity);
+
+  if (vc.velocity.x > 0) {
+    pushableVel.velocity.x += pushableVel.velocityIncrement.x;
+  } else if (vc.velocity.x < 0) {
+    pushableVel.velocity.x -= pushableVel.velocityIncrement.x;
+  }
+
+  stopX(vc, pc, collision.positionDifference.x);
+  pushable.isPushed = true;
+  vc.currentTopVelocity.x = pushableVel.topVelocity.x;
+  vc.velocity.x = pushableVel.velocity.x;
+}
+
+void CollisionSystem::checkPushablePushed(VelocityComponent &vc, PositionComponent &pc,
+                                          CollisionComponent const &cc, entt::entity entity) const {
+  if (cc.collisionType == COLLISION::PUSHABLE && cc.right.empty() && cc.left.empty()) {
+    auto &pushable = currentLevel->registry.get<PushableComponent>(entity);
+    stopX(vc, pc);
+    pushable.isPushed = false;
+    pushable.pushedBy = entt::null;
+
   }
 }

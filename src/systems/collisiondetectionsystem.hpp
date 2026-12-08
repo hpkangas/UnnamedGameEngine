@@ -39,7 +39,8 @@ public:
   void addCollision(Collisions &collisions, CollisionComponent const &other,
                     entt::entity otherEntity, Velocity otherVelocity, Position correction) const;
 
-  void resetCollisions(CollisionComponent &collisionComponent) const;
+  void resetCollisions() const;
+  void resetCollision(CollisionComponent &collisionComponent) const;
 
   void updateTileGridPosition(CollisionComponent &collisionComponent, entt::entity entity) const;
 
@@ -48,6 +49,12 @@ public:
 
   void checkProjectileCollision(ProjectileComponent &projectile,
                                 CollisionComponent const &projectileCollision) const;
+
+                   void handlePushableCollisions();
+
+  void checkPushableCollisions(VelocityComponent &vc, PositionComponent &pc, Collision const &collision, entt::entity entity) const;
+  void checkPushablePushed(VelocityComponent &vc, PositionComponent &pc,
+                              CollisionComponent const &cc, entt::entity entity) const;               
 };
 
 #endif
