@@ -53,48 +53,43 @@ bool Physics::checkLeft(SDL_Rect a, SDL_Rect b) {
   return true;
 }
 
-bool Physics::collisionDown(SDL_Rect const &a, Velocity const aVel,
-                            SDL_Rect const &b, Velocity const bVel) {
+bool Physics::collisionDown(SDL_Rect const &a, Velocity const aVel, SDL_Rect const &b,
+                            Velocity const bVel) {
 
   if (a.y + a.h <= b.y) {
-    return a.y + a.h + aVel.y >= b.y + bVel.y &&
-           a.x < b.x + b.w && a.x + a.w > b.x;
+    return a.y + a.h + aVel.y >= b.y + bVel.y && a.x < b.x + b.w && a.x + a.w > b.x;
   }
   return false;
 }
 
-bool Physics::collisionUp(SDL_Rect const &a, Velocity const aVel,
-                          SDL_Rect const &b, Velocity const bVel) {
+bool Physics::collisionUp(SDL_Rect const &a, Velocity const aVel, SDL_Rect const &b,
+                          Velocity const bVel) {
 
   if (a.y >= b.y) {
-    return a.y + aVel.y <= b.y + b.h + bVel.y &&
-           a.x < b.x + b.w && a.x + a.w > b.x;
+    return a.y + aVel.y <= b.y + b.h + bVel.y && a.x < b.x + b.w && a.x + a.w > b.x;
   }
   return false;
 }
 
-bool Physics::collisionLeft(SDL_Rect const &a, Velocity const aVel,
-                            SDL_Rect const &b, Velocity const bVel) {
+bool Physics::collisionLeft(SDL_Rect const &a, Velocity const aVel, SDL_Rect const &b,
+                            Velocity const bVel) {
 
-  if (a.x >= b.x + b.w) {
-    return a.x + aVel.x < b.x + b.w + bVel.x &&
-           a.y < b.y + b.h && a.y + a.h > b.y;
+  if (a.x >= b.x + b.w || (a.x < b.x + b.w && a.x + a.w > b.x + b.w)) {
+    return a.x + aVel.x < b.x + b.w + bVel.x && a.y < b.y + b.h && a.y + a.h > b.y;
   }
   return false;
 }
 
-bool Physics::collisionRight(SDL_Rect const &a, Velocity const aVel,
-                             SDL_Rect const &b, Velocity const bVel) {
+bool Physics::collisionRight(SDL_Rect const &a, Velocity const aVel, SDL_Rect const &b,
+                             Velocity const bVel) {
 
-  if (a.x + a.w <= b.x) {
-    return a.x + a.w + aVel.x > b.x + bVel.x &&
-           a.y < b.y + b.h && a.y + a.h > b.y;
+  if (a.x + a.w <= b.x || (a.x + a.w > b.x && a.x < b.x)) {
+    return a.x + a.w + aVel.x > b.x + bVel.x && a.y < b.y + b.h && a.y + a.h > b.y;
   }
   return false;
 }
 
-bool Physics::collisionDownRight(SDL_Rect const &a, SDL_Rect const &b,
-                                 Velocity const aVel) {
+bool Physics::collisionDownRight(SDL_Rect const &a, SDL_Rect const &b, Velocity const aVel) {
 
   const int cornerX = a.x + a.w + aVel.x;
   const int cornerY = a.y + a.h + aVel.y;
@@ -107,8 +102,7 @@ bool Physics::collisionDownRight(SDL_Rect const &a, SDL_Rect const &b,
   return touchesLeft || touchesTop;
 }
 
-bool Physics::collisionDownLeft(SDL_Rect const &a, SDL_Rect const &b,
-                                Velocity const aVel) {
+bool Physics::collisionDownLeft(SDL_Rect const &a, SDL_Rect const &b, Velocity const aVel) {
 
   const int cornerX = a.x + aVel.x;
   const int cornerY = a.y + a.h + aVel.y;
