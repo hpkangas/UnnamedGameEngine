@@ -311,7 +311,7 @@ void ControlSystem::handleInput(entt::entity selectedPlayer) {
     }
 
     if (inputD) {
-      if (!collisionComponent.down.collisionWith(COLLISION::LADDER) ||
+      if (!collisionComponent.down.collisionWith(COLLISION::LADDER) &&
           !collisionComponent.down.collisionWith(COLLISION::LADDERSTART)) {
         controlComponent.controlState = CONTROL_STATE::NORMAL;
       } else if (controlComponent.canClimbDown) {

@@ -34,7 +34,6 @@ void CollisionSystem::handleDownCollision(VelocityComponent &vc, PositionCompone
                                           CollisionComponent const &cc) const {
   for (const Collision &collision : cc.down) {
     if (collision.collisionType == COLLISION::SOLID ||
-        collision.collisionType == COLLISION::LADDERSTART ||
         collision.collisionType == COLLISION::PUSHABLE) {
       stopY(vc, pc, collision.positionDifference.y);
       if (vc.isMoved) {
@@ -43,6 +42,14 @@ void CollisionSystem::handleDownCollision(VelocityComponent &vc, PositionCompone
         vc.velocity += collision.velocity;
       }
       break;
+    }
+    
+    if (collision.collisionType == COLLISION::LADDERSTART) {
+      if (!vc.isMoved) {
+        // TODO Teleports out of ladderstart tile to top but requires design decisions about lerping
+        // etc
+        stopY(vc, pc, collision.positionDifference.y);
+      }
     }
   }
 }
@@ -68,10 +75,10 @@ void CollisionSystem::handleHorizontalCollisions(VelocityComponent &vc, Position
         collision.collisionType == COLLISION::LADDERSTART) {
       stopX(vc, pc, collision.positionDifference.x);
       vc.velocity.x += collision.velocity.x;
-      if(cc.collisionType == COLLISION::PUSHABLE){
+      if (cc.collisionType == COLLISION::PUSHABLE) {
         auto &pushable = currentLevel->registry.get<PushableComponent>(entity);
         pushable.canMove = false;
-        
+
         auto &playervc = currentLevel->registry.get<VelocityComponent>(pushable.pushedBy);
         auto &playerpc = currentLevel->registry.get<PositionComponent>(pushable.pushedBy);
         stopX(playervc, playerpc, collision.positionDifference.x);
@@ -118,11 +125,11 @@ void CollisionSystem::handleProjectileCollisions() {
 
 void CollisionSystem::checkPushablePushed(VelocityComponent &vc, PositionComponent &pc,
                                           CollisionComponent const &cc, entt::entity entity) const {
-  if (cc.collisionType == COLLISION::PUSHABLE && !cc.right.collisionWith(COLLISION::PC) && !cc.left.collisionWith(COLLISION::PC)) {
+  if (cc.collisionType == COLLISION::PUSHABLE && !cc.right.collisionWith(COLLISION::PC) &&
+      !cc.left.collisionWith(COLLISION::PC)) {
     auto &pushable = currentLevel->registry.get<PushableComponent>(entity);
     stopX(vc, pc);
     pushable.isPushed = false;
     pushable.pushedBy = entt::null;
-
   }
 }

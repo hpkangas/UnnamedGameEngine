@@ -56,7 +56,7 @@ bool Physics::checkLeft(SDL_Rect a, SDL_Rect b) {
 bool Physics::collisionDown(SDL_Rect const &a, Velocity const aVel, SDL_Rect const &b,
                             Velocity const bVel) {
 
-  if (a.y + a.h <= b.y) {
+  if (a.y + a.h <= b.y || (a.y < b.y && a.y + a.h > b.y)) {
     return a.y + a.h + aVel.y >= b.y + bVel.y && a.x < b.x + b.w && a.x + a.w > b.x;
   }
   return false;
