@@ -18,3 +18,5 @@ compile_commands.json
 /.cache
 build/
 cmake-build-debug/
+.clang-tidy
+.vscode/c_cpp_properties.json
