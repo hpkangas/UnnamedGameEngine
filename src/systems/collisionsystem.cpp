@@ -75,7 +75,6 @@ void CollisionSystem::handleHorizontalCollisions(VelocityComponent &vc, Position
         auto &playervc = currentLevel->registry.get<VelocityComponent>(pushable.pushedBy);
         auto &playerpc = currentLevel->registry.get<PositionComponent>(pushable.pushedBy);
         stopX(playervc, playerpc, collision.positionDifference.x);
-        
       }
     }
   }

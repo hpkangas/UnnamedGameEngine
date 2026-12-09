@@ -37,14 +37,16 @@ struct Collision {
 };
 
 struct Collisions : std::vector<Collision> {
-const bool collisionWith(COLLISION collisionType) const{
+  template <typename... CollisionTypes>
+  bool collisionWith(COLLISION collisionType, CollisionTypes... collisionTypes) const {
     for (Collision collision : *this) {
-      if (collision.collisionType == collisionType) {
+      if (collision.collisionType == collisionType ||
+          ((collision.collisionType == collisionTypes) || ...)) {
         return true;
       }
     }
     return false;
-  };
+  }
 
   const bool hasCollidedWithEntity(entt::entity id){
     for (Collision collision : *this) {

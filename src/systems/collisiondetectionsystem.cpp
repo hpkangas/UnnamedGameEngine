@@ -135,8 +135,7 @@ void CollisionDetectionSystem::checkLeftCollision(CollisionComponent &a,
 
   if (!a.left.hasCollidedWithEntity(entity)) {
     if (Physics::collisionLeft(a.collisionRect, aVel, b.collisionRect, bVel)) {
-      Position positionDifference = {0, 0};
-      positionDifference = {a.collisionRect.x - (b.collisionRect.x + b.collisionRect.w), 0};
+      Position positionDifference = {a.collisionRect.x - (b.collisionRect.x + b.collisionRect.w), 0};
 
       addCollision(a.left, b, entity, bVel, positionDifference);
     }
@@ -147,7 +146,6 @@ void CollisionDetectionSystem::checkRightCollision(CollisionComponent &a,
                                                    CollisionComponent const &b, Velocity aVel,
                                                    Velocity bVel, entt::entity entity) const {
   if (!a.right.hasCollidedWithEntity(entity)) {
-
     if (Physics::collisionRight(a.collisionRect, aVel, b.collisionRect, bVel)) {
       Position positionDifference = {(a.collisionRect.x + a.collisionRect.w) - b.collisionRect.x,
                                      0};
@@ -198,7 +196,7 @@ void CollisionDetectionSystem::checkDownLeftCollision(CollisionComponent &a,
                                                       CollisionComponent const &b, Velocity aVel,
                                                       Velocity bVel, entt::entity entity) const {
   if (!a.downLeft.hasCollidedWithEntity(entity)) {
-    if (Physics::collisionDownRight(a.collisionRect, b.collisionRect, aVel)) {
+    if (Physics::collisionDownLeft(a.collisionRect, b.collisionRect, aVel)) {
       Position positionDifference = {0, 0};
       addCollision(a.downLeft, b, entity, bVel, positionDifference);
     }
