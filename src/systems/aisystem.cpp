@@ -43,7 +43,7 @@ void AISystem::update(SceneInfo &currentLevel) const {
       velx = aiComponent.movingRight ? 4.0f : -4.0f;
 
       if (aiComponent.movingRight &&
-          collisionComponent.right.collisionWith(COLLISION::SOLID) ||
+          collisionComponent.right.collisionWith(COLLISION::SOLID, COLLISION::PUSHABLE) ||
            collisionComponent.downRight.empty()) {
         aiComponent.movingRight = false;
         facingRight = false;
@@ -52,7 +52,7 @@ void AISystem::update(SceneInfo &currentLevel) const {
       }
 
       if (!aiComponent.movingRight &&
-          collisionComponent.left.collisionWith(COLLISION::SOLID) ||
+          collisionComponent.left.collisionWith(COLLISION::SOLID, COLLISION::PUSHABLE) ||
            collisionComponent.downLeft.empty()) {
         aiComponent.movingRight = true;
         facingRight = true;
