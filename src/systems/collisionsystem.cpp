@@ -43,7 +43,7 @@ void CollisionSystem::handleDownCollision(VelocityComponent &vc, PositionCompone
       }
       break;
     }
-    
+
     if (collision.collisionType == COLLISION::LADDERSTART) {
       if (!vc.isMoved) {
         // TODO Teleports out of ladderstart tile to top but requires design decisions about lerping
@@ -71,6 +71,7 @@ void CollisionSystem::handleHorizontalCollisions(VelocityComponent &vc, Position
                                                  entt::entity entity) const {
 
   for (Collision const &collision : collisions) {
+    
     if (collision.collisionType == COLLISION::SOLID ||
         collision.collisionType == COLLISION::LADDERSTART) {
       stopX(vc, pc, collision.positionDifference.x);
@@ -78,11 +79,16 @@ void CollisionSystem::handleHorizontalCollisions(VelocityComponent &vc, Position
       if (cc.collisionType == COLLISION::PUSHABLE) {
         auto &pushable = currentLevel->registry.get<PushableComponent>(entity);
         pushable.canMove = false;
-
-        auto &playervc = currentLevel->registry.get<VelocityComponent>(pushable.pushedBy);
-        auto &playerpc = currentLevel->registry.get<PositionComponent>(pushable.pushedBy);
-        stopX(playervc, playerpc, collision.positionDifference.x);
+        if (pushable.isPushed) {
+          auto &playervc = currentLevel->registry.get<VelocityComponent>(pushable.pushedBy);
+          auto &playerpc = currentLevel->registry.get<PositionComponent>(pushable.pushedBy);
+          stopX(playervc, playerpc, collision.positionDifference.x);
+        }
       }
+    }
+
+    if (collision.collisionType == COLLISION::PUSHABLE && cc.collisionType != COLLISION::PC) {
+      stopX(vc, pc, collision.positionDifference.x);
     }
   }
 }
