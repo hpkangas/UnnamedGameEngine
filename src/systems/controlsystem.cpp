@@ -38,7 +38,7 @@ void ControlSystem::determineControlState(entt::entity selectedPlayer) {
     if (controlComponent.controlState != CONTROL_STATE::AIRBORNE) {
       controlComponent.controlState = CONTROL_STATE::AIRBORNE;
     }
-  } else if (downTileTypes.collisionWith(COLLISION::SOLID)) {
+  } else if (downTileTypes.collisionWith(COLLISION::SOLID, COLLISION::PUSHABLE)) {
     if (controlComponent.controlState == CONTROL_STATE::AIRBORNE) {
       controlComponent.controlState = CONTROL_STATE::NORMAL;
     }
