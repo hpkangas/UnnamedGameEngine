@@ -1,8 +1,8 @@
 #ifndef SCENEINFO_HPP
 #define SCENEINFO_HPP
 
-#include "SDL_stdinc.h"
-#include "SDL_timer.h"
+#include "SDL2/SDL_stdinc.h"
+#include "SDL2/SDL_timer.h"
 #include "tilegrid.hpp"
 
 struct SceneInfo {

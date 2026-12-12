@@ -1,7 +1,10 @@
 #include "texturemanager.hpp"
-#include "SDL_error.h"
-#include "SDL2/SDL_render.h"
 #include "system.hpp"
+
+#include <SDL2/SDL_error.h>
+#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_render.h>
+#include <SDL2/SDL_surface.h>
 
 #include <algorithm>
 #include <filesystem>
@@ -47,7 +50,7 @@ void TextureManager::loadTextures() {
     }
   }
 
-  std::ranges::sort(texturePaths);
+  std::sort(texturePaths.begin(), texturePaths.end());
 
   int i = 0;
 

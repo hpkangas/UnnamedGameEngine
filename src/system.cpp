@@ -1,5 +1,5 @@
 #include "system.hpp"
-#include "SDL_ttf.h"
+#include "SDL2/SDL_ttf.h"
 #include "texturemanager.hpp"
 #include <iostream>
 
