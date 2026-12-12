@@ -43,10 +43,10 @@ struct TileGrid {
     if (tx < 0 || ty < 0 || tx >= width || ty >= height) {
       return;
     }
-    if (entityCellPositions.find(Position(tx, ty)) == entityCellPositions.end()) {
-      entityCellPositions.insert({Position(tx, ty), std::vector<entt::entity>{id}});
+    if (entityCellPositions.find(Position({tx, ty})) == entityCellPositions.end()) {
+      entityCellPositions.insert({Position({tx, ty}), std::vector<entt::entity>{id}});
     } else {
-      entityCellPositions[Position(tx, ty)].emplace_back(id);
+      entityCellPositions[Position({tx, ty})].emplace_back(id);
     }
   }
 

@@ -14,10 +14,7 @@
 SceneInfo SceneCreator::createLevel() {
   SceneInfo level;
 
-  static nlohmann::json levelJson;
-
-  levelJson = getLevelJson("data/level.json");
-  createEntitiesFromJson(levelJson, level);
+  createEntitiesFromJson( getLevelJson("data/level.json"), level);
 
   return level;
 }
@@ -65,8 +62,8 @@ void SceneCreator::createEntitiesFromJson(nlohmann::json const &levelJson, Scene
     createTileFromJson(type, posX, posY, level);
   }
 
-  level.levelLength = x+1000;
-  level.levelHeight = y+1000;
+  level.levelLength = x+10;
+  level.levelHeight = y+10;
   editTileGrid(level);
 }
 

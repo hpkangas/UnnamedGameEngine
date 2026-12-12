@@ -297,6 +297,7 @@ void CollisionDetectionSystem::resetCollision(CollisionComponent &collisionCompo
   collisionComponent.right.clear();
   collisionComponent.downRight.clear();
   collisionComponent.downLeft.clear();
+  collisionComponent.collisionIds.clear();
 }
 
 void CollisionDetectionSystem::checkProjectileCollision(

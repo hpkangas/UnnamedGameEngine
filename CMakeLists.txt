@@ -16,6 +16,15 @@ src/*.cpp
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 
+target_compile_options(${PROJECT_NAME} PRIVATE
+    -Wall
+    -Wextra
+    -Wunused
+    -Wunused-private-field
+    -Wunused-member-function
+    -Wunreachable-code
+)
+
 target_include_directories(${PROJECT_NAME} PRIVATE
     include ${SDL2_INCLUDE_DIRS} ${SDL2IMAGE_INCLUDE_DIRS} ${SDL2TTF_INCLUDE_DIRS})
 

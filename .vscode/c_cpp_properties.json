@@ -8,8 +8,16 @@
             ],
             "defines": [],
             "compilerPath": "/usr/bin/clang++",
-            "cStandard": "gnu17",
-            "cppStandard": "gnu++17",
+            "compilerArgs": [
+                "-Wall",
+                "-Wextra",
+                "-Wunused",
+                "-Wunused-private-field",
+                "-Wunused-member-function",
+                "-Wunreachable-code"
+            ],
+            "cStandard": "${default}",
+            "cppStandard": "${default}",
             "intelliSenseMode": "linux-gcc-x64"
         }
     ],

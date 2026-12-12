@@ -11,8 +11,8 @@ struct VelocityComponent {
   VelocityComponent(float x, float y) : velocity({x, y}) {}
   VelocityComponent(float x, float y, float topX, float topY, float inertiaX, float inertiaY,
                     float incrementX, float incrementY)
-      : velocity({x, y}), topVelocity({topX, topY}), inertia({inertiaX, inertiaY}),
-        velocityIncrement({incrementX, incrementY}) {}
+      : velocity({x, y}), topVelocity({topX, topY}), velocityIncrement({incrementX, incrementY}),
+        inertia({inertiaX, inertiaY}) {}
 
   Utils::Velocity velocity{0, 0};
   Utils::Velocity topVelocity{0, 0};

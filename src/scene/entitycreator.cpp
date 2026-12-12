@@ -66,7 +66,6 @@ static bool loadEntityTemplatesOnce() {
     std::cout << "EntityCreator: json parse error: " << e.what() << '\n';
     g_entityTemplates = nlohmann::json(); // empty
     return false;
-    ifs.close();
   }
   ifs.close();
   return true;
@@ -242,7 +241,6 @@ entt::entity createEntityFromTemplate(const nlohmann::json &def, Position positi
   }
 
   if(def.contains("pushable")){
-    const auto& pushable = def["pushable"];
     level.registry.emplace<PushableComponent>(entity);
   }
 

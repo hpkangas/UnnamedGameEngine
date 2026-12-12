@@ -15,12 +15,12 @@ void RenderSystem::update() const {
 
   for (entt::entity id : view) {
     RenderComponent &rc = view.get<RenderComponent>(id);
-    PositionComponent const &tc = view.get<PositionComponent>(id);
+    PositionComponent const &pc = view.get<PositionComponent>(id);
 
-    rc.destinationRect.x = tc.position.x;
-    rc.destinationRect.y = tc.position.y;
+    rc.destinationRect.x = pc.position.x;
+    rc.destinationRect.y = pc.position.y;
 
-    if (tc.facingRight) {
+    if (pc.facingRight) {
       rc.flip = SDL_FLIP_NONE;
     } else {
       rc.flip = SDL_FLIP_HORIZONTAL;

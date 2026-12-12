@@ -4,7 +4,6 @@
 #include "../components/controlcomponent.hpp"
 #include "../components/gravitycomponent.hpp"
 #include "../components/healthcomponent.hpp"
-#include "../components/positioncomponent.hpp"
 #include "../components/velocitycomponent.hpp"
 #include "../utilities/constants.hpp"
 #include <cstdio>
@@ -32,7 +31,6 @@ void AnimationSystem::determineAnimationState(AnimationComponent &animationCompo
   auto &reg = currentLevel->registry;
   CollisionComponent const *collisionComponent = reg.try_get<CollisionComponent>(entity);
   GRAVITY_STATE gravityState = reg.get<GravityComponent>(entity).gravityState;
-  PositionComponent const *positionComponent = reg.try_get<PositionComponent>(entity);
   VelocityComponent const *velocityComponent = reg.try_get<VelocityComponent>(entity);
   AttackComponent const *attackComponent = reg.try_get<AttackComponent>(entity);
   ShootComponent const *shootComponent = reg.try_get<ShootComponent>(entity);
@@ -88,7 +86,6 @@ void AnimationSystem::determineAnimationState(AnimationComponent &animationCompo
 void AnimationSystem::animate(AnimationComponent &animationComponent, entt::entity entity) const {
   auto &reg = currentLevel->registry;
   RenderComponent &renderComponent = reg.get<RenderComponent>(entity);
-  PositionComponent const &positionComponent = reg.get<PositionComponent>(entity);
   VelocityComponent const &velocityComponent = reg.get<VelocityComponent>(entity);
 
   switch (animationComponent.animationState) {

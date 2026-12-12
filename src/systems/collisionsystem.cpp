@@ -5,7 +5,6 @@
 #include "../components/pushablecomponent.hpp"
 #include "transformsystem.hpp"
 #include <cstdio>
-#include <iostream>
 
 using namespace Utils;
 
@@ -118,14 +117,12 @@ void CollisionSystem::handleProjectileCollisions() {
   auto &reg = currentLevel->registry;
   auto view = reg.view<ProjectileComponent, CollisionComponent, HealthComponent, PositionComponent,
                        VelocityComponent>();
-  for (auto projectile : reg.view<ProjectileComponent>()) {
+  for (auto projectile : view) {
     ProjectileComponent &pc = reg.get<ProjectileComponent>(projectile);
     CollisionComponent const &cc = reg.get<CollisionComponent>(projectile);
     HealthComponent &hc = reg.get<HealthComponent>(projectile);
     PositionComponent &posc = reg.get<PositionComponent>(projectile);
     VelocityComponent &vc = reg.get<VelocityComponent>(projectile);
-
-    hc.damageTaken = pc.damage; // ??
 
     for (auto collidedEntity : cc.collisionIds) {
       if (collidedEntity == pc.shooterEntity) {
@@ -137,8 +134,6 @@ void CollisionSystem::handleProjectileCollisions() {
           health.damageTaken = pc.damage;
           hc.damageTaken = pc.damage;
           pc.collided = true;
-
-          // move projectile far away. Or should it be destroyed immediately?
         }
       }
     }

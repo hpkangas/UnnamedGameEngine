@@ -6,7 +6,7 @@
 enum class HEALTH_STATE : std::uint8_t { DEAD = 0, DAMAGED = 1, HEALTHY = 2 };
 
 struct HealthComponent {
-  explicit HealthComponent(int maxHealth) : maxHealth(maxHealth) {}
+  HealthComponent(int maxHealth) : maxHealth(maxHealth) {}
   HEALTH_STATE healthState = HEALTH_STATE::HEALTHY;
   int maxHealth = 0;
   int currentHealth = maxHealth;

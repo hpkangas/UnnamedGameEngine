@@ -48,7 +48,7 @@ struct Collisions : std::vector<Collision> {
     return false;
   }
 
-  const bool hasCollidedWithEntity(entt::entity id){
+  bool hasCollidedWithEntity(entt::entity id) const{
     for (Collision collision : *this) {
       if (collision.entity == id) {
         return true;
