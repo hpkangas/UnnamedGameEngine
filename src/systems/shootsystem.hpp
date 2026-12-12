@@ -14,7 +14,7 @@ struct ShootSystem {
   void handleShots(ShootComponent const &shootComponent, entt::entity shooterEntity);
   void shoot(ShootComponent const &shootComponent, HealthComponent &healthComponent,
               CollisionComponent const &collisionComponent) const;
-  void createProjectile(ShootComponent const &shootComponent) const;
+  void createProjectile(ShootComponent const &shootComponent, PositionComponent const &positionComponent) const;
 
   SceneInfo *currentLevel = nullptr;
 };

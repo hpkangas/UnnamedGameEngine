@@ -2,10 +2,10 @@
 #include "../components/controlcomponent.hpp"
 #include "../scene/scene.hpp"
 #include "../system.hpp"
-#include "SDL_events.h"
-#include "SDL_keyboard.h"
-#include "SDL_scancode.h"
-#include "SDL_stdinc.h"
+#include "SDL2/SDL_events.h"
+#include "SDL2/SDL_keyboard.h"
+#include "SDL2/SDL_scancode.h"
+#include "SDL2/SDL_stdinc.h"
 #include "transformsystem.hpp"
 #include <cstdio>
 
@@ -38,7 +38,8 @@ void ControlSystem::determineControlState(entt::entity selectedPlayer) {
     if (controlComponent.controlState != CONTROL_STATE::AIRBORNE) {
       controlComponent.controlState = CONTROL_STATE::AIRBORNE;
     }
-  } else if (downTileTypes.collisionWith(COLLISION::SOLID, COLLISION::PUSHABLE)) {
+  } else if (downTileTypes.collisionWith(COLLISION::SOLID, COLLISION::PUSHABLE,
+                                         COLLISION::LADDERSTART)) {
     if (controlComponent.controlState == CONTROL_STATE::AIRBORNE) {
       controlComponent.controlState = CONTROL_STATE::NORMAL;
     }
@@ -324,9 +325,13 @@ void ControlSystem::handleInput(entt::entity selectedPlayer) {
     break;
 
   case CONTROL_STATE::ATTACKING:
-
+    stopX(velocityComponent, positionComponent);
     break;
 
+  case CONTROL_STATE::SHOOTING:
+    stopX(velocityComponent, positionComponent);
+    break;
+    
   default:
     break;
   }
@@ -361,7 +366,7 @@ void ControlSystem::checkClimbing(VelocityComponent &velocityComponent,
   if (upTileTypes.empty()) {
     if ((downTileTypes.collisionWith(COLLISION::LADDER) ||
          downTileTypes.collisionWith(COLLISION::LADDERSTART)) &&
-            controlComponent.controlState == CONTROL_STATE::CLIMBING) {
+        controlComponent.controlState == CONTROL_STATE::CLIMBING) {
       controlComponent.canClimbUp = true;
     }
   }
