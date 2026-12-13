@@ -10,7 +10,7 @@
 #include <vector>
 
 void RenderSystem::update() const {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view = reg.view<RenderComponent, PositionComponent>();
 
   for (entt::entity id : view) {
@@ -29,7 +29,7 @@ void RenderSystem::update() const {
 }
 
 void RenderSystem::render() const {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view = reg.view<RenderComponent, PositionComponent>();
 
   SDL_RenderClear(System::renderer);

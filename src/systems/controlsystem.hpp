@@ -28,8 +28,11 @@ class ControlSystem {
   bool canShoot = false;
 
 public:
-  SceneInfo *currentLevel = nullptr;
+  explicit ControlSystem(SceneInfo &level) : currentLevel(level) {}
   void update(entt::entity &selectedPlayer);
+
+private:
+  SceneInfo &currentLevel;
 };
 
 #endif

@@ -7,7 +7,7 @@
 #include "../components/velocitycomponent.hpp"
 #include "../utilities/physics.hpp"
 
-void AISystem::update(SceneInfo &currentLevel) const {
+void AISystem::update() const {
   auto &reg = currentLevel.registry;
   entt::entity playerEntity = currentLevel.playerEntity;
 

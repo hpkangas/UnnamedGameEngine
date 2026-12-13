@@ -10,7 +10,7 @@
 
 using namespace Constants;
 void AnimationSystem::update() {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view = reg.view<AnimationComponent>();
   for (auto entity : view) {
 
@@ -28,7 +28,7 @@ void AnimationSystem::determineAnimationState(AnimationComponent &animationCompo
                                               entt::entity entity) const {
 
   animationComponent.previousAnimationState = animationComponent.animationState;
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   CollisionComponent const *collisionComponent = reg.try_get<CollisionComponent>(entity);
   GRAVITY_STATE gravityState = reg.get<GravityComponent>(entity).gravityState;
   VelocityComponent const *velocityComponent = reg.try_get<VelocityComponent>(entity);
@@ -84,7 +84,7 @@ void AnimationSystem::determineAnimationState(AnimationComponent &animationCompo
 }
 
 void AnimationSystem::animate(AnimationComponent &animationComponent, entt::entity entity) const {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   RenderComponent &renderComponent = reg.get<RenderComponent>(entity);
   VelocityComponent const &velocityComponent = reg.get<VelocityComponent>(entity);
 

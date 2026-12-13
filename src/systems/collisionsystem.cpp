@@ -14,7 +14,7 @@ void CollisionSystem::update() {
 }
 
 void CollisionSystem::handleTileCollisions() {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view = reg.view<CollisionComponent, PositionComponent, VelocityComponent>();
   for (auto entity : view) {
     CollisionComponent const &cc = view.get<CollisionComponent>(entity);
@@ -42,7 +42,7 @@ void CollisionSystem::handleDownCollision(VelocityComponent &vc, PositionCompone
       }
       
       if (cc.collisionType == COLLISION::PROJECTILE) {
-        auto &projectile = currentLevel->registry.get<ProjectileComponent>(entity);
+        auto &projectile = currentLevel.registry.get<ProjectileComponent>(entity);
         projectile.collided = true;
       }
       break;
@@ -66,7 +66,7 @@ void CollisionSystem::handleUpCollision(VelocityComponent &vc, PositionComponent
         stopY(vc, pc, collision.positionDifference.y);
       }
       if (cc.collisionType == COLLISION::PROJECTILE) {
-        auto &projectile = currentLevel->registry.get<ProjectileComponent>(entity);
+        auto &projectile = currentLevel.registry.get<ProjectileComponent>(entity);
         projectile.collided = true;
       }
     }
@@ -86,17 +86,17 @@ void CollisionSystem::handleHorizontalCollisions(VelocityComponent &vc, Position
       vc.velocity.x += collision.velocity.x;
 
       if (cc.collisionType == COLLISION::PUSHABLE) {
-        auto &pushable = currentLevel->registry.get<PushableComponent>(entity);
+        auto &pushable = currentLevel.registry.get<PushableComponent>(entity);
         pushable.canMove = false;
         if (pushable.isPushed) {
-          auto &playervc = currentLevel->registry.get<VelocityComponent>(pushable.pushedBy);
-          auto &playerpc = currentLevel->registry.get<PositionComponent>(pushable.pushedBy);
+          auto &playervc = currentLevel.registry.get<VelocityComponent>(pushable.pushedBy);
+          auto &playerpc = currentLevel.registry.get<PositionComponent>(pushable.pushedBy);
           stopX(playervc, playerpc, collision.positionDifference.x);
         }
       }
 
       if (cc.collisionType == COLLISION::PROJECTILE) {
-        auto &projectile = currentLevel->registry.get<ProjectileComponent>(entity);
+        auto &projectile = currentLevel.registry.get<ProjectileComponent>(entity);
         projectile.collided = true;
       }
     }
@@ -106,7 +106,7 @@ void CollisionSystem::handleHorizontalCollisions(VelocityComponent &vc, Position
         stopX(vc, pc, collision.positionDifference.x);
       }
       if (cc.collisionType == COLLISION::PROJECTILE) {
-        auto &projectile = currentLevel->registry.get<ProjectileComponent>(entity);
+        auto &projectile = currentLevel.registry.get<ProjectileComponent>(entity);
         projectile.collided = true;
       }
     }
@@ -114,7 +114,7 @@ void CollisionSystem::handleHorizontalCollisions(VelocityComponent &vc, Position
 }
 
 void CollisionSystem::handleProjectileCollisions() {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view = reg.view<ProjectileComponent, CollisionComponent, HealthComponent, PositionComponent,
                        VelocityComponent>();
   for (auto projectile : view) {
@@ -148,7 +148,7 @@ void CollisionSystem::checkPushablePushed(VelocityComponent &vc, PositionCompone
                                           CollisionComponent const &cc, entt::entity entity) const {
   if (cc.collisionType == COLLISION::PUSHABLE && !cc.right.collisionWith(COLLISION::PC) &&
       !cc.left.collisionWith(COLLISION::PC)) {
-    auto &pushable = currentLevel->registry.get<PushableComponent>(entity);
+    auto &pushable = currentLevel.registry.get<PushableComponent>(entity);
     stopX(vc, pc);
     pushable.isPushed = false;
     pushable.pushedBy = entt::null;

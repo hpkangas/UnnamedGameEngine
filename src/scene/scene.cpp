@@ -13,18 +13,7 @@ bool Scene::init() {
     SceneCreator::createLevel(currentLevel);
     selectedPlayer = currentLevel.playerEntity;
 
-    animationSystem.currentLevel = &currentLevel;
     std::cout << "Scene init \n";
-
-    collisionDetectionSystem.currentLevel = &currentLevel;
-    collisionSystem.currentLevel = &currentLevel;
-    controlSystem.currentLevel = &currentLevel;
-    gravitySystem.currentLevel = &currentLevel;
-    transformSystem.currentLevel = &currentLevel;
-    renderSystem.currentLevel = &currentLevel;
-    attackSystem.currentLevel = &currentLevel;
-    shootSystem.currentLevel = &currentLevel;
-    healthSystem.currentLevel = &currentLevel;
 
     Scene::isRunning = true;
     return true;
@@ -34,7 +23,7 @@ bool Scene::init() {
 void Scene::update() {
   controlSystem.update(selectedPlayer);
 
-  AISystem.update(currentLevel);
+  AISystem.update();
 
   gravitySystem.update();
   

@@ -9,7 +9,7 @@
 using namespace Utils;
 class CollisionDetectionSystem {
 public:
-  SceneInfo *currentLevel = nullptr;
+  explicit CollisionDetectionSystem(SceneInfo &level) : currentLevel(level) {}
   void update();
 
   void updateCollisionComponents();
@@ -57,6 +57,9 @@ public:
                                entt::entity entity) const;
   void checkPushablePushed(VelocityComponent &vc, PositionComponent &pc,
                            CollisionComponent const &cc, entt::entity entity) const;
+
+private:
+  SceneInfo &currentLevel;
 };
 
 #endif

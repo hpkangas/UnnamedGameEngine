@@ -7,10 +7,11 @@
 
 class AnimationSystem {
 public:
+  explicit AnimationSystem(SceneInfo &level) : currentLevel(level) {}
   void update();
-  SceneInfo *currentLevel = nullptr;
 
 private:
+  SceneInfo &currentLevel;
   void resetAnimation(AnimationComponent &animationComponent) const;
 
   void determineAnimationState(AnimationComponent &animationComponent, entt::entity entity) const;

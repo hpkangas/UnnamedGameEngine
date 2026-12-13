@@ -2,8 +2,10 @@
 #define HEALTHSYSTEM_HPP
 #include "../scene/sceneinfo.hpp"
 struct HealthSystem {
-
+  explicit HealthSystem(SceneInfo &level) : currentLevel(level) {}
   void update();
-  SceneInfo *currentLevel = nullptr;
+
+private:
+  SceneInfo &currentLevel;
 };
 #endif

@@ -9,9 +9,13 @@
 
 class AISystem {
 public:
-  void update(SceneInfo &currentLevel) const;
+  explicit AISystem(SceneInfo &level) : currentLevel(level) {}
+  void update() const;
   void determineAIState(AIComponent &aiComponent, AttackComponent const &attackComponent,
                         HealthComponent const &healthComponent, GravityComponent const &gravityComponent) const;
+
+private:
+  SceneInfo &currentLevel;
 };
 
 #endif

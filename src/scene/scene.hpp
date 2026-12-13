@@ -29,17 +29,17 @@ struct Scene {
 
   entt::entity selectedPlayer = entt::null;
 
-  RenderSystem renderSystem;
-  ControlSystem controlSystem;
-  CollisionDetectionSystem collisionDetectionSystem;
-  CollisionSystem collisionSystem;
-  TransformSystem transformSystem;
-  AnimationSystem animationSystem;
-  GravitySystem gravitySystem;
-  AISystem AISystem;
-  AttackSystem attackSystem;
-  ShootSystem shootSystem;
-  HealthSystem healthSystem;
+  RenderSystem renderSystem{currentLevel};
+  ControlSystem controlSystem{currentLevel};
+  CollisionDetectionSystem collisionDetectionSystem{currentLevel};
+  CollisionSystem collisionSystem{currentLevel};
+  TransformSystem transformSystem{currentLevel};
+  AnimationSystem animationSystem{currentLevel};
+  GravitySystem gravitySystem{currentLevel};
+  AISystem AISystem{currentLevel};
+  AttackSystem attackSystem{currentLevel};
+  ShootSystem shootSystem{currentLevel};
+  HealthSystem healthSystem{currentLevel};
 
   void updateCamera(const PositionComponent &transformComponent,
                    const VelocityComponent &velocityComponent) const;

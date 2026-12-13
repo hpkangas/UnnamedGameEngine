@@ -4,7 +4,7 @@
 #include "../utilities/physics.hpp"
 
 void AttackSystem::update() {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view = reg.view<AttackComponent>();
 
   for (auto entity : view) {
@@ -27,9 +27,9 @@ void AttackSystem::updateAttackComponents(AttackComponent &attackComponent,
 
 void AttackSystem::handleAttacks(AttackComponent const &attackComponent,
                                  entt::entity attackerEntity) {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view = reg.view<HealthComponent, CollisionComponent>();
-  entt::entity playerEntity = currentLevel->playerEntity;
+  entt::entity playerEntity = currentLevel.playerEntity;
 
   if (attackerEntity == playerEntity) {
     for (auto entity : view) {

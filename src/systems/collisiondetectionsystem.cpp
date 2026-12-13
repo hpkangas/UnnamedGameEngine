@@ -26,7 +26,7 @@ void CollisionDetectionSystem::update() {
 }
 
 void CollisionDetectionSystem::checkCollisions() {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view = reg.view<CollisionComponent, PositionComponent, VelocityComponent>();
   for (auto entity : view) {
     CollisionComponent &cc = view.get<CollisionComponent>(entity);
@@ -37,7 +37,7 @@ void CollisionDetectionSystem::checkCollisions() {
 }
 
 void CollisionDetectionSystem::handlePushableCollisions() {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view =
       reg.view<CollisionComponent, PositionComponent, VelocityComponent, ControlComponent>();
   for (auto entity : view) {
@@ -63,8 +63,8 @@ void CollisionDetectionSystem::checkPushableCollisions(VelocityComponent &vc, Po
                                                        Collision const &collision,
                                                        entt::entity playerEntity,
                                                        entt::entity entity) const {
-  auto &pushableVel = currentLevel->registry.get<VelocityComponent>(entity);
-  auto &pushable = currentLevel->registry.get<PushableComponent>(entity);
+  auto &pushableVel = currentLevel.registry.get<VelocityComponent>(entity);
+  auto &pushable = currentLevel.registry.get<PushableComponent>(entity);
 
   if (pushable.canMove) {
     if (vc.velocity.x > 0) {
@@ -87,10 +87,10 @@ void CollisionDetectionSystem::checkCollisionsOnGrid(CollisionComponent &a,
                                                      PositionComponent const &position,
                                                      VelocityComponent const &velocity,
                                                      entt::entity const entity) const {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   const Velocity &aVel = velocity.velocity;
 
-  TileGrid const &grid = currentLevel->staticTileGrid;
+  TileGrid const &grid = currentLevel.staticTileGrid;
   constexpr int pad = 32;
   const int minTx = (a.collisionRect.x - pad) / Constants::TILE_SIZE;
   const int maxTx = (a.collisionRect.x + a.collisionRect.w + pad) / Constants::TILE_SIZE;
@@ -217,7 +217,7 @@ void CollisionDetectionSystem::addCollision(Collisions &collisions, CollisionCom
 }
 
 void CollisionDetectionSystem::checkGenericCollisions() {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view = reg.view<CollisionComponent, PositionComponent, VelocityComponent>();
   std::vector<entt::entity> entities(view.begin(), view.end());
 
@@ -238,7 +238,7 @@ void CollisionDetectionSystem::checkGenericCollisions() {
 }
 
 void CollisionDetectionSystem::updateCollisionComponents() {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view = reg.view<CollisionComponent, PositionComponent, VelocityComponent>();
 
   for (auto entity : view) {
@@ -261,7 +261,7 @@ void CollisionDetectionSystem::updateTileGridPosition(CollisionComponent &collis
   std::vector<Position> positions = {Position{x, y}, Position{x, bottomLeft}, Position{topRight, y},
                                      Position{topRight, bottomLeft}};
 
-  auto &grid = currentLevel->staticTileGrid;
+  auto &grid = currentLevel.staticTileGrid;
   grid.remove(entity);
   const SDL_Rect &rect = collisionComponent.collisionRect;
   const int left = rect.x / Constants::TILE_SIZE;
@@ -288,7 +288,7 @@ void CollisionDetectionSystem::updateCollisionRect(
 }
 
 void CollisionDetectionSystem::resetCollisions() const {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view = reg.view<CollisionComponent, PositionComponent, VelocityComponent>();
 
   for (auto entity : view) {

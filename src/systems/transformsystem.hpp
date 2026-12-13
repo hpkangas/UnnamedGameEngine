@@ -9,10 +9,13 @@ class TransformSystem {
   //TODO get from json
 
 public:
-  SceneInfo *currentLevel = nullptr;
+  explicit TransformSystem(SceneInfo &level) : currentLevel(level) {}
   
   void updateAll() const;
   void update(VelocityComponent &velocityComponent, PositionComponent &positionComponent) const;
+
+private:
+  SceneInfo &currentLevel;
 };
 
   void moveRight(VelocityComponent &velocityComponent, PositionComponent &positionComponent) ;

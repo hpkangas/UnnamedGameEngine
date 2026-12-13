@@ -8,6 +8,7 @@
 #include "../scene/sceneinfo.hpp"
 
 struct ShootSystem {
+  explicit ShootSystem(SceneInfo &level) : currentLevel(level) {}
   void update();
   void updateShootComponents(ShootComponent &shootComponent,
                              PositionComponent const &positionComponent, VelocityComponent const &velocityComponent) const;
@@ -16,7 +17,8 @@ struct ShootSystem {
               CollisionComponent const &collisionComponent) const;
   void createProjectile(ShootComponent const &shootComponent, PositionComponent const &positionComponent) const;
 
-  SceneInfo *currentLevel = nullptr;
+private:
+  SceneInfo &currentLevel;
 };
 
 #endif

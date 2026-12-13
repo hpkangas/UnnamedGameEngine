@@ -7,13 +7,15 @@
 #include "../scene/sceneinfo.hpp"
 
 struct AttackSystem {
+  explicit AttackSystem(SceneInfo &level) : currentLevel(level) {}
   void update();
   void updateAttackComponents(AttackComponent &attackComponent,
                               PositionComponent const &positionComponent) const;
   void handleAttacks(AttackComponent const &attackComponent, entt::entity attackerEntity);
   void attack(AttackComponent const &attackComponent, HealthComponent &healthComponent,
               CollisionComponent const &collisionComponent) const;
-  SceneInfo *currentLevel = nullptr;
+private:
+  SceneInfo &currentLevel;
 };
 
 #endif

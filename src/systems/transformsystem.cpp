@@ -3,7 +3,7 @@
 #include <iostream>
 
 void TransformSystem::updateAll() const {
-  auto view = currentLevel->registry.view<PositionComponent, VelocityComponent>();
+  auto view = currentLevel.registry.view<PositionComponent, VelocityComponent>();
   for (auto entity : view) {
     VelocityComponent &velocityComponent = view.get<VelocityComponent>(entity);
     PositionComponent &positionComponent = view.get<PositionComponent>(entity);

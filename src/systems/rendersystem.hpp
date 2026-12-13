@@ -10,9 +10,12 @@ class RenderSystem {
   bool inView(const SDL_Rect &destinationRect) const;
 
 public:
-  SceneInfo *currentLevel = nullptr;
+  explicit RenderSystem(SceneInfo &level) : currentLevel(level) {}
   void update() const;
   void render() const;
+
+private:
+  SceneInfo &currentLevel;
 };
 
 #endif

@@ -18,7 +18,7 @@ void ControlSystem::update(entt::entity &selectedPlayer) {
 
 void ControlSystem::determineControlState(entt::entity selectedPlayer) {
 
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   ControlComponent &controlComponent = reg.get<ControlComponent>(selectedPlayer);
   PositionComponent &positionComponent = reg.get<PositionComponent>(selectedPlayer);
   VelocityComponent &velocityComponent = reg.get<VelocityComponent>(selectedPlayer);
@@ -156,7 +156,7 @@ void ControlSystem::takeInput() {
 }
 
 void ControlSystem::handleInput(entt::entity selectedPlayer) {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   ControlComponent &controlComponent = reg.get<ControlComponent>(selectedPlayer);
   PositionComponent &positionComponent = reg.get<PositionComponent>(selectedPlayer);
   VelocityComponent &velocityComponent = reg.get<VelocityComponent>(selectedPlayer);

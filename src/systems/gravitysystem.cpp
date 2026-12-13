@@ -7,7 +7,7 @@ constexpr float GRAVITY_UNIT = 0.75f;
 constexpr float MAX_GRAVITY = 11.0;
 
 void GravitySystem::update() const {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
   auto view = reg.view<GravityComponent, VelocityComponent>();
   for (auto entity : view) {
     auto &gravityComponent = view.get<GravityComponent>(entity);
@@ -18,7 +18,7 @@ void GravitySystem::update() const {
 
 void GravitySystem::updateGravity(GravityComponent &gravityComponent,
                                   VelocityComponent &velocityComponent, entt::entity entity) const {
-  auto &reg = currentLevel->registry;
+  auto &reg = currentLevel.registry;
 
   if (reg.any_of<CollisionComponent>(entity)) {
     const CollisionComponent &collisionComponent= reg.get<CollisionComponent>(entity);

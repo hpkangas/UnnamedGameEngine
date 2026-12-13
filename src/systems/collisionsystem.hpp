@@ -8,7 +8,7 @@
 
 class CollisionSystem {
 public:
-  SceneInfo *currentLevel = nullptr;
+  explicit CollisionSystem(SceneInfo &level) : currentLevel(level) {}
 
   void update();
 
@@ -20,6 +20,9 @@ public:
   void checkPushablePushed(VelocityComponent &vc, PositionComponent &pc,
                               CollisionComponent const &cc, entt::entity entity) const;
   void handleProjectileCollisions();
+
+private:
+  SceneInfo &currentLevel;
 
 };
 
