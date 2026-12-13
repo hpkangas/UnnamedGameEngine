@@ -3,6 +3,7 @@
 #include "../utilities/constants.hpp"
 #include "../include/json/json.hpp"
 #include "entitycreator.hpp"
+#include "sceneinfo.hpp"
 #include <SDL2/SDL_rwops.h>
 #include <cstdio>
 #include <fstream>
@@ -11,12 +12,8 @@
 #include <string>
 #include <utility>
 
-SceneInfo SceneCreator::createLevel() {
-  SceneInfo level;
-
+void SceneCreator::createLevel(SceneInfo &level) {
   createEntitiesFromJson( getLevelJson("data/level.json"), level);
-
-  return level;
 }
 
 nlohmann::json SceneCreator::getLevelJson(std::string const &filePath) {
@@ -52,7 +49,6 @@ void SceneCreator::createEntitiesFromJson(nlohmann::json const &levelJson, Scene
       x++;
     }
   }
-
   
   auto entities = levelJson["entities"];
   for (const auto& entity : entities.items()) {

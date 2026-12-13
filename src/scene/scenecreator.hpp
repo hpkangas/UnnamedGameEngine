@@ -5,7 +5,7 @@
 #include "../include/json/json.hpp"
 
 namespace SceneCreator {
-SceneInfo createLevel();
+void createLevel(SceneInfo &level);
 void createTileFromJson(std::string currentValue, int x, int y, SceneInfo &level);
 nlohmann::json getLevelJson(std::string const &filePath);
 void createEntitiesFromJson(nlohmann::json const &levelJson, SceneInfo &level);

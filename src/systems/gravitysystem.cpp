@@ -21,7 +21,7 @@ void GravitySystem::updateGravity(GravityComponent &gravityComponent,
   auto &reg = currentLevel->registry;
 
   if (reg.any_of<CollisionComponent>(entity)) {
-    CollisionComponent collisionComponent = reg.get<CollisionComponent>(entity);
+    const CollisionComponent &collisionComponent= reg.get<CollisionComponent>(entity);
 
     if (collisionComponent.down.collisionWith(COLLISION::SOLID) &&
         (collisionComponent.down.collisionWith(COLLISION::LADDER))) {
@@ -37,7 +37,7 @@ void GravitySystem::updateGravity(GravityComponent &gravityComponent,
   }
 
   if (reg.any_of<ControlComponent>(entity)) {
-    ControlComponent controlComponent = reg.get<ControlComponent>(entity);
+    const ControlComponent &controlComponent = reg.get<ControlComponent>(entity);
     if (controlComponent.controlState == CONTROL_STATE::CLIMBING) {
       gravityComponent.gravityState = GRAVITY_STATE::GROUNDED;
     }

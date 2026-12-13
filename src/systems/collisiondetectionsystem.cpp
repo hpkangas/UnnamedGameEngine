@@ -12,7 +12,8 @@
 
 void CollisionDetectionSystem::update() {
 
-  //repetition TODO update only entities that have moved or changed position due to player input or physics
+  // repetition TODO update only entities that have moved or changed position due to player input or
+  // physics
   CollisionDetectionSystem::resetCollisions();
   CollisionDetectionSystem::updateCollisionComponents();
   CollisionDetectionSystem::checkCollisions();
@@ -98,32 +99,30 @@ void CollisionDetectionSystem::checkCollisionsOnGrid(CollisionComponent &a,
 
   for (int ty = minTy; ty <= maxTy; ++ty) {
     for (int tx = minTx; tx <= maxTx; ++tx) {
-      std::vector<entt::entity> entities = grid.at(tx, ty);
-      if (entities.empty() || entities.at(0) == entt::null) {
-        continue;
-      }
+      const std::vector<entt::entity> &entities = grid.at(tx, ty);
+      if (!entities.empty()) {
 
-      for (entt::entity entityAtCoordinate : entities) {
-        if (entityAtCoordinate == entt::null || entityAtCoordinate == entity) {
-          continue;
+        for (entt::entity entityAtCoordinate : entities) {
+          if (entityAtCoordinate != entt::null || entityAtCoordinate != entity) {
+
+            CollisionComponent const *b = reg.try_get<CollisionComponent>(entityAtCoordinate);
+            if (!b) {
+              continue;
+            }
+
+            Velocity bVel = {0, 0};
+            if (reg.try_get<VelocityComponent>(entityAtCoordinate)) {
+              bVel = reg.try_get<VelocityComponent>(entityAtCoordinate)->velocity;
+            }
+
+            checkLeftCollision(a, *b, aVel, bVel, entityAtCoordinate);
+            checkDownLeftCollision(a, *b, aVel, bVel, entityAtCoordinate);
+            checkRightCollision(a, *b, aVel, bVel, entityAtCoordinate);
+            checkDownRightCollision(a, *b, aVel, bVel, entityAtCoordinate);
+            checkDownCollision(a, *b, aVel, bVel, entityAtCoordinate);
+            checkUpCollision(a, *b, aVel, bVel, entityAtCoordinate);
+          }
         }
-
-        CollisionComponent const *b = reg.try_get<CollisionComponent>(entityAtCoordinate);
-        if (!b) {
-          continue;
-        }
-
-        Velocity bVel = {0, 0};
-        if (reg.try_get<VelocityComponent>(entityAtCoordinate)) {
-          bVel = reg.try_get<VelocityComponent>(entityAtCoordinate)->velocity;
-        }
-
-        checkLeftCollision(a, *b, aVel, bVel, entityAtCoordinate);
-        checkDownLeftCollision(a, *b, aVel, bVel, entityAtCoordinate);
-        checkRightCollision(a, *b, aVel, bVel, entityAtCoordinate);
-        checkDownRightCollision(a, *b, aVel, bVel, entityAtCoordinate);
-        checkDownCollision(a, *b, aVel, bVel, entityAtCoordinate);
-        checkUpCollision(a, *b, aVel, bVel, entityAtCoordinate);
       }
     }
   }
@@ -135,7 +134,8 @@ void CollisionDetectionSystem::checkLeftCollision(CollisionComponent &a,
 
   if (!a.left.hasCollidedWithEntity(entity)) {
     if (Physics::collisionLeft(a.collisionRect, aVel, b.collisionRect, bVel)) {
-      Position positionDifference = {a.collisionRect.x - (b.collisionRect.x + b.collisionRect.w), 0};
+      Position positionDifference = {a.collisionRect.x - (b.collisionRect.x + b.collisionRect.w),
+                                     0};
 
       addCollision(a.left, b, entity, bVel, positionDifference);
     }
@@ -263,7 +263,14 @@ void CollisionDetectionSystem::updateTileGridPosition(CollisionComponent &collis
 
   auto &grid = currentLevel->staticTileGrid;
   grid.remove(entity);
-  grid.addTiles(positions, entity);
+  const SDL_Rect &rect = collisionComponent.collisionRect;
+  const int left = rect.x / Constants::TILE_SIZE;
+  const int top = rect.y / Constants::TILE_SIZE;
+  const int right =
+      (rect.x + rect.w - 1) / Constants::TILE_SIZE;
+  const int bottom =
+      (rect.y + rect.h - 1) / Constants::TILE_SIZE;
+  grid.addRect(left, top, right, bottom, entity);
 }
 
 void CollisionDetectionSystem::updateCollisionRect(

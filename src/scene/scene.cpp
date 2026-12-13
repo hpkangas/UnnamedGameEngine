@@ -10,7 +10,7 @@
 #include <iostream>
 
 bool Scene::init() {
-    currentLevel = SceneCreator::createLevel();
+    SceneCreator::createLevel(currentLevel);
     selectedPlayer = currentLevel.playerEntity;
 
     animationSystem.currentLevel = &currentLevel;

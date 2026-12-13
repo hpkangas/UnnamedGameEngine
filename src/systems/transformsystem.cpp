@@ -91,8 +91,6 @@ void jump(VelocityComponent &velocityComponent) {
   velocityComponent.velocity.y += playerJumpSpeed;
 }
 
-void resetJump(VelocityComponent &velocityComponent) {}
-
 void stopX(VelocityComponent &velocityComponent, PositionComponent &positionComponent) {
   stopX(velocityComponent, positionComponent, 0);
 }
